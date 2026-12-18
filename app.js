@@ -6,14 +6,14 @@
   $$('img[data-e]').forEach(function (i) { i.src = window.ESCUDOS[i.dataset.e].src; });
   var canvas = $('#cena'), ren = new T.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, celular ? 1.75 : 2)); ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .95;
   var cena = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 1, 9000), ctl = new T.OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.dampingFactor = .07; ctl.rotateSpeed = .55; ctl.zoomSpeed = .8; ctl.enablePan = false;
-  var AR, JG, CID, modo = 'carga', sel = { t: 2, b: 14, f: 8, c: 12 }, retrato = function () { return innerWidth < 701; };
+  var AR, JG, CID, modo = 'carga', sel = { t: 2, b: 14, f: 8, c: 12 }, retrato = function () { return innerWidth < 701; }, compacto = matchMedia('(max-width:700px),(max-height:560px)');
   var IC = { volta: '<svg viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', e: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', d: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>', olho: '<svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>', baixar: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>', elo: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>' };
 
   // ---- câmera: voos com mira, abertura e rota
   var viagem = null, mira = V(0, 0, 0), olhar = { yaw: 0, pitch: 0 }, dirv = V(0, 0, 0);
   function voar(d, dur, meio, fim) { var r = [cam.position.clone()].concat(meio || [], [d.p]); viagem = { t: 0, dur: calmo ? .01 : dur, c: new T.CatmullRomCurve3(r, false, 'centripetal'), a0: mira.clone(), a1: d.a, f0: cam.fov, f1: d.f || 32, o0: desl.v, o1: d.o === undefined ? 0 : d.o, fim: fim }; ctl.enabled = false; }
   var desl = { v: 0 };                                             // desloca a imagem para o painel não cobrir o assunto
-  function aplicarDesl() { var W = innerWidth, H = innerHeight, v = desl.v, tr = modo !== 'gol' ? (retrato() ? 32 : 52) : 0; if (Math.abs(v) < .002 && !tr) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); return; } if (retrato()) cam.setViewOffset(W, H, -tr, v * H * .23, W, H); else cam.setViewOffset(W, H, -tr - v * 172, modo === 'setores' ? -v * 30 : 0, W, H); }
+  function aplicarDesl() { var W = innerWidth, H = innerHeight, v = desl.v, tr = modo !== 'gol' && !compacto.matches ? 52 : 0; if (Math.abs(v) < .002 && !tr) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); return; } if (retrato()) cam.setViewOffset(W, H, -tr, v * H * .23, W, H); else cam.setViewOffset(W, H, -tr - v * 172, modo === 'setores' ? -v * 30 : 0, W, H); }
   function alvoDe(m) {
     var r = retrato();
     if (m === 'arena') return r ? { p: V(-560, 440, -760), a: V(-10, 6, -14) } : { p: V(-246, 196, -352), a: V(-6, 4, -22) };
@@ -128,9 +128,9 @@
   $('#b-sobre').onclick = function () { $('#sobre').showModal(); }; $('#b-cheia').onclick = function () { document.fullscreenElement ? document.exitFullscreen() : doc.requestFullscreen && doc.requestFullscreen().catch(function () {}); };
 
   // ---- som da torcida, sintetizado na hora
-  var som = null; $('#b-som').onclick = function () {
+  var som = null; function torcida(on) {
     if (!som) { var C = new (window.AudioContext || window.webkitAudioContext)(), b = C.createBuffer(2, C.sampleRate * 6, C.sampleRate); for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), l = 0; for (var i = 0; i < d.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 9 * (.75 + .25 * Math.sin(i / C.sampleRate * Math.PI * 2 / 3 + ch)); } } var s = C.createBufferSource(); s.buffer = b; s.loop = true; var f = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 620; f.Q.value = .5; var g = C.createGain(), m = C.createGain(); g.gain.value = .10; m.gain.value = 0; s.connect(f); f.connect(g); g.connect(m); m.connect(C.destination); s.start(); som = { C: C, f: f, g: g, m: m, on: false }; }
-    som.on = !som.on; som.C.resume(); som.m.gain.setTargetAtTime(som.on ? 1 : 0, som.C.currentTime, .3); this.setAttribute('aria-pressed', String(som.on)); this.setAttribute('aria-label', som.on ? 'Desligar o som' : 'Ligar o som'); this.querySelector('.x').setAttribute('d', som.on ? 'M16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11' : 'M16 9.500l5 5M21 9.500l-5 5');
+    som.on = on; som.C.resume(); som.m.gain.setTargetAtTime(on ? 1 : 0, som.C.currentTime, .3); var b = $('#b-som'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Desligar o som' : 'Ligar o som'); b.querySelector('.x').setAttribute('d', on ? 'M16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11' : 'M16 9.500l5 5M21 9.500l-5 5');
   };
 
   // ---- pinos
@@ -146,17 +146,31 @@
   var perto = false; $('#b-estatua').onclick = function () { if (modo !== 'estatua') return ir('estatua'); perto = !perto; ir('estatua', { dur: 1.1 }); };
 
   // ---- músicas: o player do YouTube só é carregado quando a pessoa abre o painel
-  var YT_ = null, mus = -1, tocando = false, web = /^https?:$/.test(location.protocol);
+  var YT_ = null, mus = -1, tocando = false, fundo = false, mudo = false, web = /^https?:$/.test(location.protocol);
   (function () {
-    var M = window.MUSICAS, box = $('#musica'), ol = $('#m-lista'); M.itens.forEach(function (m, i) { var li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), t = document.createElement('small'); n.textContent = m[1]; t.textContent = m[2]; b.appendChild(n); b.appendChild(t); b.onclick = function () { tocar(i); }; li.appendChild(b); ol.appendChild(li); });
+    var M = window.MUSICAS, box = $('#musica'), ol = $('#m-lista'); M.itens.forEach(function (m, i) { var li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span'), t = document.createElement('small'); n.textContent = m[1]; t.textContent = m[2]; b.appendChild(n); b.appendChild(t); b.onclick = function () { escolher(i); }; li.appendChild(b); ol.appendChild(li); });
     function abrir(v) { box.hidden = !v; $('#b-musica').setAttribute('aria-expanded', String(v)); if (v) preparar(false); if (v && !web) $('#m-yt').innerHTML = '<p>O YouTube só toca aqui dentro com o site publicado. Neste arquivo local, a música escolhida abre no YouTube.</p>'; }
     function estado() { $('#m-play').textContent = tocando ? 'Pausar' : 'Tocar'; [].forEach.call(ol.querySelectorAll('button'), function (b, i) { b.setAttribute('aria-current', String(i === mus)); }); if (som) som.g.gain.setTargetAtTime(tocando ? .03 : .10, som.C.currentTime, .4); }
+    // a pessoa escolheu na lista: volume cheio e ícone ligado
+    function escolher(i) { fundo = false; mudo = false; torcida(true); tocar(i); volume(); }
+    function volume() { if (!YT_ || !YT_.setVolume) return; YT_.setVolume(fundo ? 60 : 100); mudo ? YT_.mute() : YT_.unMute(); }
+    // ícone de volume: torcida + música da Geral. Se já há música da lista tocando, é ela que fica
+    $('#b-som').onclick = function () {
+      var on = !(som && som.on); torcida(on); mudo = !on;
+      if (!on) { if (fundo) { if (YT_ && YT_.pauseVideo) YT_.pauseVideo(); if (YT_ && !YT_.setVolume) YT_.fila = false; box.hidden = true; } volume(); return; }
+      if (!web) return aviso('Som da torcida ligado. A música toca na versão publicada.');
+      if (tocando) return volume();
+      fundo = true; box.hidden = false; box.classList.add('mini'); $('#m-mini').setAttribute('aria-label', 'Abrir a lista');
+      if (YT_ && YT_.playVideo && mus >= 0) { volume(); YT_.playVideo(); } else tocar(mus >= 0 ? mus : Math.floor(Math.random() * M.itens.length));
+      setTimeout(function () { if (fundo && !mudo && !tocando) aviso('Toque no vídeo para começar a música'); }, 7000);
+    };
     function tocar(i) { mus = (i + M.itens.length) % M.itens.length; var id = M.itens[mus][0]; if (!web) { estado(); window.open('https://www.youtube.com/watch?v=' + id + '&list=' + M.lista, '_blank', 'noopener'); return; } if (YT_ && YT_.loadVideoById) { YT_.loadVideoById(id); estado(); return; } estado(); if (YT_) { YT_.fila = true; return; } preparar(true); }
     function preparar(ja) { if (YT_ || !web) return; YT_ = { fila: ja };
-      window.onYouTubeIframeAPIReady = function () { var pl = new YT.Player('m-yt', { host: 'https://www.youtube-nocookie.com', videoId: M.itens[Math.max(0, mus)][0], playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: { onReady: function () { var f = YT_ && YT_.fila; YT_ = pl; if (f) YT_.loadVideoById(M.itens[mus][0]); }, onStateChange: function (e) { if (e.data === 0) return tocar(mus + 1); if (e.data === 1 || e.data === 2) { tocando = e.data === 1; estado(); } doc.setAttribute('data-musica', String(e.data)); }, onError: function () { aviso('Essa música não tocou. Indo para a próxima.'); setTimeout(function () { tocar(mus + 1); }, 900); } } }); };
+      window.onYouTubeIframeAPIReady = function () { var pl = new YT.Player('m-yt', { host: 'https://www.youtube-nocookie.com', videoId: M.itens[Math.max(0, mus)][0], playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: { onReady: function () { var f = YT_ && YT_.fila; YT_ = pl; volume(); if (f) YT_.loadVideoById(M.itens[mus][0]); }, onStateChange: function (e) { if (e.data === 0) return tocar(mus + 1); if (e.data === 1 || e.data === 2) { tocando = e.data === 1; if (tocando) volume(); estado(); } doc.setAttribute('data-musica', String(e.data)); }, onError: function () { aviso('Essa música não tocou. Indo para a próxima.'); setTimeout(function () { tocar(mus + 1); }, 900); } } }); };
       script('https://www.youtube.com/iframe_api').catch(function () { YT_ = null; aviso('Sem conexão com o YouTube'); }); }
-    $('#b-musica').onclick = function () { abrir(box.hidden); box.classList.remove('mini'); }; $('#m-mini').onclick = function () { var m = box.classList.toggle('mini'); this.setAttribute('aria-label', m ? 'Abrir a lista' : 'Recolher a lista'); }; $('#m-x').onclick = function () { if (YT_ && YT_.stopVideo) YT_.stopVideo(); tocando = false; estado(); abrir(false); $('#b-musica').focus(); };
-    $('#m-play').onclick = function () { if (YT_ && YT_.getPlayerState) tocando ? YT_.pauseVideo() : YT_.playVideo(); else tocar(Math.max(0, mus)); }; $('#m-ant').onclick = function () { tocar(mus - 1); }; $('#m-prox').onclick = function () { tocar(mus + 1); };
+    $('#b-musica').onclick = function () { // fechado ou pequeno: abre a lista. Lista aberta: volta ao tocador pequeno se houver música, senão fecha
+      var lista = !box.hidden && !box.classList.contains('mini'), m = lista && tocando; if (!lista || !m) abrir(!lista); box.classList.toggle('mini', m); $('#m-mini').setAttribute('aria-label', m ? 'Abrir a lista' : 'Recolher a lista'); }; $('#m-mini').onclick = function () { var m = box.classList.toggle('mini'); this.setAttribute('aria-label', m ? 'Abrir a lista' : 'Recolher a lista'); }; $('#m-x').onclick = function () { if (YT_ && YT_.stopVideo) YT_.stopVideo(); tocando = fundo = false; estado(); abrir(false); if (!compacto.matches) $('#b-musica').focus(); };
+    $('#m-play').onclick = function () { if (YT_ && YT_.getPlayerState) tocando ? YT_.pauseVideo() : YT_.playVideo(); else escolher(Math.max(0, mus)); }; $('#m-ant').onclick = function () { escolher(mus - 1); }; $('#m-prox').onclick = function () { escolher(mus + 1); };
   })();
 
   // ---- laço
@@ -171,11 +185,21 @@
     } else { if (modo === 'bloco' && orb.on && cam.position.distanceToSquared(orb.usada) < 1e-6) cam.position.copy(orb.livre); ctl.update(); mira.copy(ctl.target); if (modo === 'bloco') desviar(); else orb.on = false; }
     aplicarDesl(); var dist = cam.position.distanceTo(mira), nr = dentroDe(modo) && !viagem ? .25 : lim(dist * .02, modo === 'estatua' ? .1 : .4, 12); if (viagem) nr = lim((cam.position.y - 8) * .04, .15, 8); if (Math.abs(cam.near - nr) > .05 * nr) { cam.near = nr; cam.updateProjectionMatrix(); }
     if (JG.grupo.visible) { if (rodando) tj += dt * (modo === 'gol' && tj % JG.DUR > JG.GOL - 1.0 && tj % JG.DUR < JG.GOL + .5 ? .5 : 1); if (modo === 'gol' && tj > JG.GOL + 11) tj = JG.GOL - 7.2; JG.desenha(tj); }
-    var tq = ((tj % JG.DUR) + JG.DUR) % JG.DUR, gol = tq > JG.GOL && (modo === 'campo' || modo === 'gol' || modo === 'vista'); if (gol !== marcou) { marcou = gol; if (gol) show(); $('#pl').textContent = gol ? '1 × 0' : '0 × 0'; AR.placar(gol ? 1 : 0, 0, gol); var gg = $('#gol'); gg.textContent = gol ? 'Gol do Grêmio!' : ''; gg.classList.toggle('on', gol); if (gol) setTimeout(function () { gg.classList.remove('on'); AR.placar(1, 0); }, 3600); if (som) som.g.gain.setTargetAtTime(gol ? .62 : .10, som.C.currentTime, gol ? .12 : 1.5); }
+    var tq = ((tj % JG.DUR) + JG.DUR) % JG.DUR, gol = tq > JG.GOL && (modo === 'campo' || modo === 'gol' || modo === 'vista'); if (gol !== marcou) { marcou = gol; if (gol) show(); $('#pl').textContent = gol ? '1 × 0' : '0 × 0'; AR.placar(gol ? 1 : 0, 0, gol); var gg = $('#gol'); gg.textContent = gol ? 'Gol do Grêmio!' : ''; gg.classList.toggle('on', gol); if (gol) setTimeout(function () { gg.classList.remove('on'); AR.placar(1, 0); }, 3600); if (som) som.g.gain.setTargetAtTime(gol ? .62 : tocando ? .03 : .10, som.C.currentTime, gol ? .12 : 1.5); }
     festa += ((gol && tq < JG.GOL + 9 ? 1 : 0) - festa) * Math.min(1, dt * 3); var U = AR.uniformes; U.festa.value = festa; U.t.value += dt; U.foco.value.w += (focoV - U.foco.value.w) * Math.min(1, dt * 7); FS.panos.visible = AR.torcida.visible && !(modo === 'vista' && AR.eGeral(sel.t, sel.b)); if (!calmo && !viagem && (modo === 'arena' || modo === 'esplanada')) { proxShow -= dt; if (proxShow <= 0) show(); } FS.quadro(dt, dentroDe(modo)); v3.set(72, 13, 0); AR.barras.visible = cam.position.distanceTo(v3) < 62; AR.leds.material.map.offset.x = (AR.leds.material.map.offset.x + dt * .035) % 1;
     var d = cam.position.length(); CID.uniformes.nevN.value = Math.max(800, d * 1.05); CID.uniformes.nevF.value = 2500 + d; CID.quadro(dt, cam, calmo || (dentroDe(modo) && !viagem)); ren.render(cena, cam); pinar();
   }
   function tamanho() { ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); pinos.forEach(function (k) { k.w = 0; }); if (AR) AR.escP.value = innerHeight * ren.getPixelRatio() / (2 * Math.tan(16 * Math.PI / 180)); if (CID) CID.tamanho(innerHeight * ren.getPixelRatio(), 32); }
+  // ---- celular: menu hambúrguer à direita com navegação, horário e atalhos
+  (function () {
+    var nav = $('nav'), b = $('#b-menu'), veu = $('#veu-menu'), casas = [$('#clima'), $('.ops')].map(function (e) { return { e: e, p: e.parentNode, n: e.nextSibling }; }), bs = $('#b-som'), bsN = bs.nextSibling;
+    function menu(v, foco) { doc.toggleAttribute('data-menu', v); b.setAttribute('aria-expanded', String(v)); b.setAttribute('aria-label', v ? 'Fechar o menu' : 'Abrir o menu'); if (v) nav.querySelector('button').focus({ preventScroll: true }); else if (foco) b.focus({ preventScroll: true }); }
+    function arruma() { var c = compacto.matches; menu(false); if (c) { casas.forEach(function (k) { nav.appendChild(k.e); }); document.body.appendChild(bs); } else { casas.forEach(function (k) { k.p.insertBefore(k.e, k.n); }); $('.ops').insertBefore(bs, bsN); } if (AR) aplicarDesl(); }
+    b.onclick = function () { menu(!doc.hasAttribute('data-menu')); }; veu.onclick = function () { menu(false, true); };
+    nav.addEventListener('click', function (e) { if (compacto.matches && e.target.closest('[data-ir],#b-musica,#b-sobre')) menu(false); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && doc.hasAttribute('data-menu')) { e.stopImmediatePropagation(); menu(false, true); } }, true);
+    compacto.addEventListener('change', arruma); arruma();
+  })();
   var lw = innerWidth; addEventListener('resize', function () { tamanho(); if (AR && modo !== 'carga' && modo !== 'gol' && lw !== innerWidth) { lw = innerWidth; ir(modo, { ja: true }); } });
 
   // ---- carga
