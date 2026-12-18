@@ -1,0 +1,40 @@
+/* Layout da página: menu em coluna à esquerda, gaveta de setores colada nele, placar e botões no centro. O resto do estilo está no index.html. */
+[data-layout] header{display:contents}[data-layout] header>*{position:fixed;z-index:5}
+[data-layout="1"]{--t:104px}
+[data-layout="1"] .veu.b{display:none}
+[data-layout="1"] nav{left:0;top:0;bottom:0;transform:none;width:var(--t);flex-direction:column;justify-content:flex-start;gap:2px;padding:116px 0 112px;border-radius:0;background:#061020;box-shadow:none;border-right:1px solid #ffffff17}
+[data-layout="1"] nav button{flex-direction:column;gap:7px;font:600 13.5px/1.1 Roboto,sans-serif;padding:13px 4px;white-space:normal;color:#b9cde2;position:relative;background:none}
+[data-layout="1"] nav button svg{width:23px;height:23px}[data-layout="1"] nav button:hover{color:#fff;background:#ffffff0d}
+[data-layout="1"] nav [aria-pressed=true],[data-layout="1"] nav .lugar[aria-pressed=true]{color:#fff;background:none;box-shadow:none}
+[data-layout="1"] nav button svg{box-sizing:content-box;padding:7px 15px;border-radius:99px}[data-layout="1"] nav [aria-pressed=true] svg{background:var(--azul)}
+[data-layout="1"] .marca{left:0;top:18px;width:var(--t);justify-content:center;z-index:6}[data-layout="1"] .marca span{display:none}[data-layout="1"] .marca img{height:76px}
+[data-layout="1"] .ops{left:8px;bottom:14px;width:88px;flex-wrap:wrap;gap:0;z-index:6}[data-layout="1"] .ops button{width:44px;padding:0}[data-layout="1"] .ops button span{display:none}
+[data-layout="1"] .placar{right:28px;top:24px;font-size:30px;border-radius:10px;background:#061020}[data-layout="1"] .placar span{border:0;padding:13px 16px}[data-layout="1"] .placar span:last-child{border:0}[data-layout="1"] .placar img{height:38px;margin:-7px 0}[data-layout="1"] .placar strong{background:none;color:#fff;padding:13px 4px;min-width:72px}
+[data-layout="1"] #painel{left:var(--t);top:0;bottom:0;width:344px;max-height:none;border-radius:0;background:#0b1b30;color:#fff;padding:26px 22px;box-shadow:24px 0 60px #0005;scrollbar-color:#3a5470 transparent}
+[data-layout="1"] #painel p,[data-layout="1"] .setor small,[data-layout="1"] .setor svg,[data-layout="1"] .filtro button{color:#b1c5da}[data-layout="1"] .setor{border-color:#ffffff1a;padding:13px 4px}[data-layout="1"] .setor i{width:10px;height:10px;border-radius:50%;transform:none;box-shadow:0 0 0 1px #ffffff55}
+[data-layout="1"] .filtro [aria-pressed=true]{background:#fff;color:#0a1420}[data-layout="1"] .filtro button:hover{background:#ffffff14}[data-layout="1"] .filtro [aria-pressed=true]:hover{background:#fff}
+[data-layout="1"] .mapa{background:none;padding:0;grid-template-columns:1fr;gap:16px;margin:20px 0}[data-layout="1"] .mapa>div{display:flex;align-items:center;gap:10px}[data-layout="1"] .mapa strong{margin:0 auto 0 0;font-size:46px}
+[data-layout="1"] .passos div{background:#ffffff12}[data-layout="1"] .acao{background:var(--azul);border-radius:99px}[data-layout="1"] .acao:hover{background:#2b9df0}[data-layout="1"] .acao.leve{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff4d}[data-layout="1"] #painel .topo button:hover,[data-layout="1"] .acao.leve:hover{background:#ffffff14}
+[data-layout="1"] #lado{right:28px;top:auto;bottom:26px;transform:none;display:flex;gap:8px}[data-layout="1"] #lado>div{display:flex}[data-layout="1"] #lado>div,[data-layout="1"] #lado>button{border-radius:99px;background:#061020}
+[data-layout="1"] #jogo,[data-layout="1"] #festa{left:calc(var(--t) + 28px);bottom:26px;transform:none;border-radius:99px;background:#061020}[data-layout="1"][data-modo=campo] #jogo{left:calc(var(--t) + 28px)}[data-layout="1"][data-modo=vista] #jogo{left:calc(var(--t) + 372px)}[data-layout="1"][data-modo=gol] #jogo{left:50%;transform:translateX(-50%)}
+[data-layout="1"][data-modo=vista] nav,[data-layout="1"][data-modo=gol] nav{display:flex}
+[data-layout="1"] #dica{left:calc(var(--t) + 28px);top:30px;bottom:auto}
+[data-layout="1"] .pino{background:#061020e8;color:#fff;border:0;border-radius:99px;font:600 15px/1 Roboto,sans-serif;padding:10px 15px}[data-layout="1"] .pino::after{border-top-color:#061020e8}[data-layout="1"] .pino:hover{background:var(--azul)}
+[data-layout="1"] #musica{top:auto;bottom:14px;right:auto;left:calc(var(--t) + 14px);max-height:calc(100vh - 28px);border-radius:12px}
+/* placar e botões no centro da área livre; azul do Grêmio nos marcadores e botões */
+[data-layout="1"]{--gre:#0b74bd;--gre2:#0d8be0;--meio:calc(50% + var(--t) / 2)}
+[data-layout="1"] .placar{left:var(--meio);right:auto;transform:translateX(-50%)}
+[data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:var(--meio);transform:translateX(-50%);background:var(--gre);box-shadow:0 10px 34px #0006}
+[data-layout="1"][data-modo=vista] #jogo{left:calc(50% + var(--t) / 2 + 172px)}
+[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:calc(50% + var(--t) / 2 + 172px)}
+[data-layout="1"] #festa button:hover,[data-layout="1"] #jogo button:hover{background:var(--gre2)}[data-layout="1"] #jogo [aria-pressed=true]{background:#fff;color:#0a1420}
+[data-layout="1"] .pino{background:var(--gre);font-weight:700;box-shadow:0 4px 16px #0005}[data-layout="1"] .pino::after{border-top-color:var(--gre)}[data-layout="1"] button.pino:hover{background:var(--gre2)}[data-layout="1"] button.pino:hover::after{border-top-color:var(--gre2)}
+[data-layout="1"] #gol{left:var(--meio)}[data-layout="1"] #aviso{left:var(--meio)}
+@media (max-width:1180px) and (min-width:701px){[data-layout="1"] #lado{bottom:92px}}
+@media (max-width:700px){
+[data-layout="1"]{--t:64px}[data-layout="1"] nav{padding:78px 0 180px;right:auto}[data-layout="1"] nav button{flex:none;font-size:11.5px;padding:9px 1px}[data-layout="1"] nav button svg{width:20px;height:20px;padding:6px 10px}[data-layout="1"] .marca{top:10px}[data-layout="1"] .marca img{height:54px}[data-layout="1"] .ops{left:10px;width:44px;bottom:10px}[data-layout="1"] .placar{right:12px;top:12px;font-size:21px}[data-layout="1"] .placar span{padding:9px 11px}[data-layout="1"] .placar img{height:27px}[data-layout="1"] .placar strong{padding:9px 0;min-width:52px}
+[data-layout="1"] #painel{left:var(--t);top:auto;bottom:0;width:auto;max-height:48vh;padding:16px;border-radius:14px 0 0 0}[data-layout="1"] .mapa{grid-template-columns:110px 1fr;margin:10px 0}[data-layout="1"] .mapa>div{flex-wrap:wrap}[data-layout="1"] .mapa strong{font-size:32px}[data-layout="1"] #lado{right:12px;top:66px;bottom:auto;display:grid}[data-layout="1"] #lado>div{display:grid;border-radius:21px}
+[data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:calc(var(--t) + 8px);right:8px;bottom:12px;transform:none;justify-content:center}[data-layout="1"] #festa button,[data-layout="1"] #jogo button{font-size:0;gap:0;padding:13px 17px}[data-layout="1"] #festa button span{font-size:14px;margin-left:6px}[data-layout="1"] #festa button{padding:13px 9px}[data-layout="1"] #andar{left:calc(var(--t) + 12px);bottom:80px}[data-layout="1"] #musica{left:calc(var(--t) + 8px);right:8px;bottom:8px;width:auto}
+[data-layout="1"] .placar,[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:var(--meio);right:auto}
+[data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:calc(var(--t) + 8px);right:8px;transform:none}
+}
