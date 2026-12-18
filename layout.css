@@ -30,6 +30,10 @@
 [data-layout="1"] #festa button:hover,[data-layout="1"] #jogo button:hover{background:var(--gre2)}[data-layout="1"] #jogo [aria-pressed=true]{background:#fff;color:#0a1420}
 [data-layout="1"] .pino{background:var(--gre);font-weight:700;box-shadow:0 4px 16px #0005}[data-layout="1"] .pino::after{border-top-color:var(--gre)}[data-layout="1"] button.pino:hover{background:var(--gre2)}[data-layout="1"] button.pino:hover::after{border-top-color:var(--gre2)}
 [data-layout="1"] #gol{left:var(--meio)}[data-layout="1"] #aviso{left:var(--meio)}
+#clima{position:fixed;z-index:5;right:28px;top:26px;display:flex;background:#061020;border-radius:99px;padding:4px}#clima button{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:99px;font:600 14px/1 Roboto,sans-serif;color:#c3d4e6}#clima button:hover{color:#fff}#clima [aria-pressed=true]{background:#fff;color:#0a1420}#clima svg{width:18px;height:18px}
+[data-layout="1"]:not([data-hora=noite]) .veu.t{background:linear-gradient(#04102266,#04102200)}[data-layout="1"] #gol{top:104px}
+[data-layout="1"]:not([data-hora=noite]) .pino{box-shadow:0 0 0 1.5px #ffffffd0,0 4px 14px #0006}
+@media (max-width:1180px) and (min-width:701px){#clima button span{display:none}}
 @media (max-width:1180px) and (min-width:701px){[data-layout="1"] #lado{bottom:92px}}
 @media (max-width:700px){
 [data-layout="1"]{--t:64px}[data-layout="1"] nav{padding:78px 0 180px;right:auto}[data-layout="1"] nav button{flex:none;font-size:11.5px;padding:9px 1px}[data-layout="1"] nav button svg{width:20px;height:20px;padding:6px 10px}[data-layout="1"] .marca{top:10px}[data-layout="1"] .marca img{height:54px}[data-layout="1"] .ops{left:10px;width:44px;bottom:10px}[data-layout="1"] .placar{right:12px;top:12px;font-size:21px}[data-layout="1"] .placar span{padding:9px 11px}[data-layout="1"] .placar img{height:27px}[data-layout="1"] .placar strong{padding:9px 0;min-width:52px}
@@ -37,4 +41,5 @@
 [data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:calc(var(--t) + 8px);right:8px;bottom:12px;transform:none;justify-content:center}[data-layout="1"] #festa button,[data-layout="1"] #jogo button{font-size:0;gap:0;padding:13px 17px}[data-layout="1"] #festa button span{font-size:14px;margin-left:6px}[data-layout="1"] #festa button{padding:13px 9px}[data-layout="1"] #andar{left:calc(var(--t) + 12px);bottom:80px}[data-layout="1"] #musica{left:calc(var(--t) + 8px);right:8px;bottom:8px;width:auto}
 [data-layout="1"] .placar,[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:var(--meio);right:auto}
 [data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:calc(var(--t) + 8px);right:8px;transform:none}
+#clima{right:12px;top:66px;flex-direction:column}#clima button{width:34px;height:34px;padding:0;justify-content:center}#clima button span{display:none}[data-layout="1"] #lado{top:186px}
 }

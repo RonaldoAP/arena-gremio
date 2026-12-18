@@ -115,6 +115,10 @@
   canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta); canvas.addEventListener('pointerleave', function () { if (!baixo) { sopro(null); if (AR) AR.realcar(null); } });
   canvas.addEventListener('dblclick', function () { if (modo === 'bloco') ir('vista'); });
   canvas.addEventListener('wheel', function (e) { if (!olhando()) return; e.preventDefault(); cam.fov = lim(cam.fov * (e.deltaY > 0 ? 1.06 : .94), 18, 78); cam.updateProjectionMatrix(); }, { passive: false });
+  // ---- horário: dia, fim de tarde e noite. ?hora=dia abre direto; a escolha fica guardada
+  var CL = window.ARENA_CLIMA; function hora(n, ja) { CL.mudar(n, ja || calmo); $$('#clima button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === CL.nome())); }); doc.setAttribute('data-hora', CL.nome()); try { localStorage.setItem('arena-hora', CL.nome()); } catch (e) { /* sem armazenamento */ } }
+  (function () { var n = q.get('hora'); if (!n) try { n = localStorage.getItem('arena-hora'); } catch (e) { /* sem armazenamento */ } hora(/^(dia|tarde|noite)$/.test(n) ? n : 'noite', true); })();
+  $$('#clima button').forEach(function (b) { b.onclick = function () { hora(b.dataset.c); }; });
   var tec = {}; addEventListener('keydown', function (e) { if (e.target.closest && e.target.closest('dialog,input')) return; var k = { ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key] || e.key.toLowerCase(); tec[k] = 1; if (e.key === 'Escape' && !viagem) ir(modo === 'vista' ? 'bloco' : modo === 'bloco' ? 'setores' : modo === 'gol' ? voltar : 'arena', modo === 'gol' ? { ja: true } : {}); if (modo === 'bloco' && /^Arrow/.test(e.key) && !viagem) { e.preventDefault(); mudar({ ArrowUp: 'f+', ArrowDown: 'f-', ArrowLeft: 'c-', ArrowRight: 'c+' }[e.key]); } });
   addEventListener('keyup', function (e) { delete tec[{ ArrowUp: 'w', ArrowDown: 's', ArrowLeft: 'a', ArrowRight: 'd' }[e.key] || e.key.toLowerCase()]; }); addEventListener('blur', function () { tec = {}; });
   $$('#andar button').forEach(function (b) { b.onpointerdown = function (e) { b.setPointerCapture(e.pointerId); tec[b.dataset.k] = 1; }; b.onpointerup = b.onpointercancel = function () { delete tec[b.dataset.k]; }; });
@@ -158,7 +162,7 @@
   // ---- laço
   var rel = new T.Clock(), festa = 0;
   function quadro() {
-    requestAnimationFrame(quadro); var dt = Math.min(.05, rel.getDelta()); if (!AR || modo === 'carga') return;
+    requestAnimationFrame(quadro); var dt = Math.min(.05, rel.getDelta()); if (!AR || modo === 'carga') return; CL.quadro(dt, cam);
     if (viagem) { var v = viagem; v.t = Math.min(1, v.t + dt / v.dur); var k = v.t < .5 ? 4 * v.t * v.t * v.t : 1 - Math.pow(-2 * v.t + 2, 3) / 2; v.c.getPoint(k, cam.position); mira.lerpVectors(v.a0, v.a1, k); cam.fov = v.f0 + (v.f1 - v.f0) * k; desl.v = v.o0 + (v.o1 - v.o0) * k; cam.lookAt(mira); cam.updateProjectionMatrix(); if (ambienteVoo) ambienteVoo(k); if (v.t >= 1) { viagem = null; ambienteVoo = null; if (v.fim) v.fim(); } }
     else if (modo === 'gol') cameraGol(dt);
     else if (modo === 'vista' || modo === 'campo' || modo === 'esplanada') {
@@ -186,7 +190,7 @@
     [['Norte', 104, 0], ['Sul', -104, 0], ['Leste', 0, 84], ['Oeste', 0, -84]].forEach(function (k) { pino(k[0], k[1], 52, k[2], ['arena', 'setores'], function () { filtro = k[0]; var b = { Norte: 0, Leste: 9, Sul: 18, Oeste: 27 }[k[0]]; if (modo === 'setores') painel(); else abrirBloco(2, b); }); });
     var pe_ = AR.dados.estatua; pino('Estátua do Renato', pe_[0], 13.5, pe_[1], ['arena'], function () { ir('estatua'); }); var ps = FS.letreiro.position; pino('Vamos Grêmio!', ps.x, 17, ps.z, ['arena'], function () { ir('esplanada'); });
     pino('Arena do Grêmio', 0, 62, 0, ['bairro'], function () { ir('arena'); }); pino('Freeway', 245, 14, -262, ['bairro']); pino('Delta do Jacuí', -980, 10, -690, ['bairro']); pino('Rio Gravataí', 800, 10, 300, ['bairro']); pino('Humaitá', -370, 20, 800, ['bairro']); pino('Farrapos', -900, 20, 238, ['bairro']);
-    window.ARENA = { ir: ir, ctl: ctl, CID: CID, olhar: olhar, FS: FS, show: show, sel: sel, AR: AR, cam: cam, modo: function () { return modo; }, abrirBloco: abrirBloco, acha: acha, tempo: function (v) { if (v !== undefined) tj = v; return tj; } };
+    window.ARENA = { ir: ir, hora: hora, ctl: ctl, CID: CID, olhar: olhar, FS: FS, show: show, sel: sel, AR: AR, cam: cam, modo: function () { return modo; }, abrirBloco: abrirBloco, acha: acha, tempo: function (v) { if (v !== undefined) tj = v; return tj; } };
     var h = location.hash.slice(1), c = /^cadeira=(\d+)-(\d+)-(\d+)$/.exec(h), ok = false; modo = 'arena'; if (c) { AR.ANEIS.forEach(function (a, t) { var n = +c[1] - a.cent - 1; if (n >= 0 && n < AR.NB && +c[2] >= 1 && +c[2] <= a.n) { sel.t = t; sel.b = n; sel.f = +c[2] - 1; sel.c = lim(+c[3] - 1, 0, AR.fileiras[t][n][sel.f].n - 1); ok = true; } }); }
     if (ok) ir('vista', { ja: true }); else if (/^(bairro|setores|campo|esplanada|estatua)$/.test(h)) ir(h, { ja: true }); else if (h === 'gol') verGol(); else if (calmo || q.has('direto')) ir('arena', { ja: true }); else { cam.position.set(-700, 420, -1750); mira.set(-200, 0, -100); cam.lookAt(mira); modo = 'arena'; painel(); ambiente(); voar(alvoDe('arena'), 6, [V(-900, 210, -900), V(-560, 130, -640)], function () { ir('arena', { ja: true }); }); }
     setTimeout(function () { $('#carga').classList.add('fim'); doc.setAttribute('data-arena', '1'); doc.setAttribute('data-modelos', '1'); }, 80);
