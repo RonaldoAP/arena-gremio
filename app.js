@@ -157,16 +157,16 @@
     // ícone de volume: torcida + música da Geral. Se já há música da lista tocando, é ela que fica
     $('#b-som').onclick = function () {
       var on = !(som && som.on); torcida(on); mudo = !on;
-      if (!on) { if (fundo) { if (YT_ && YT_.pauseVideo) YT_.pauseVideo(); if (YT_ && !YT_.setVolume) YT_.fila = false; box.hidden = true; } volume(); return; }
+      if (!on) { if (fundo) { tocando = false; estado(); if (YT_ && YT_.pauseVideo) YT_.pauseVideo(); if (YT_ && !YT_.setVolume) YT_.fila = false; box.hidden = true; } volume(); return; }
       if (!web) return aviso('Som da torcida ligado. A música toca na versão publicada.');
-      if (tocando) return volume();
+      if (tocando && !fundo) return volume();
       fundo = true; box.hidden = false; box.classList.add('mini'); $('#m-mini').setAttribute('aria-label', 'Abrir a lista');
       if (YT_ && YT_.playVideo && mus >= 0) { volume(); YT_.playVideo(); } else tocar(mus >= 0 ? mus : Math.floor(Math.random() * M.itens.length));
       setTimeout(function () { if (fundo && !mudo && !tocando) aviso('Toque no vídeo para começar a música'); }, 7000);
     };
     function tocar(i) { mus = (i + M.itens.length) % M.itens.length; var id = M.itens[mus][0]; if (!web) { estado(); window.open('https://www.youtube.com/watch?v=' + id + '&list=' + M.lista, '_blank', 'noopener'); return; } if (YT_ && YT_.loadVideoById) { YT_.loadVideoById(id); estado(); return; } estado(); if (YT_) { YT_.fila = true; return; } preparar(true); }
     function preparar(ja) { if (YT_ || !web) return; YT_ = { fila: ja };
-      window.onYouTubeIframeAPIReady = function () { var pl = new YT.Player('m-yt', { host: 'https://www.youtube-nocookie.com', videoId: M.itens[Math.max(0, mus)][0], playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: { onReady: function () { var f = YT_ && YT_.fila; YT_ = pl; volume(); if (f) YT_.loadVideoById(M.itens[mus][0]); }, onStateChange: function (e) { if (e.data === 0) return tocar(mus + 1); if (e.data === 1 || e.data === 2) { tocando = e.data === 1; if (tocando) volume(); estado(); } doc.setAttribute('data-musica', String(e.data)); }, onError: function () { aviso('Essa música não tocou. Indo para a próxima.'); setTimeout(function () { tocar(mus + 1); }, 900); } } }); };
+      window.onYouTubeIframeAPIReady = function () { var pl = new YT.Player('m-yt', { host: 'https://www.youtube-nocookie.com', videoId: M.itens[Math.max(0, mus)][0], playerVars: { playsinline: 1, rel: 0, origin: location.origin }, events: { onReady: function () { var f = YT_ && YT_.fila; YT_ = pl; volume(); if (f) YT_.loadVideoById(M.itens[mus][0]); }, onStateChange: function (e) { if (e.data === 0) return tocar(mus + 1); if (e.data === 1 && fundo && mudo) return pl.pauseVideo(); /* o aviso de 'tocando' chegou depois de desligar */ if (e.data === 1 || e.data === 2) { tocando = e.data === 1; if (tocando) volume(); estado(); } doc.setAttribute('data-musica', String(e.data)); }, onError: function () { aviso('Essa música não tocou. Indo para a próxima.'); setTimeout(function () { tocar(mus + 1); }, 900); } } }); };
       script('https://www.youtube.com/iframe_api').catch(function () { YT_ = null; aviso('Sem conexão com o YouTube'); }); }
     $('#b-musica').onclick = function () { // fechado ou pequeno: abre a lista. Lista aberta: volta ao tocador pequeno se houver música, senão fecha
       var lista = !box.hidden && !box.classList.contains('mini'), m = lista && tocando; if (!lista || !m) abrir(!lista); box.classList.toggle('mini', m); $('#m-mini').setAttribute('aria-label', m ? 'Abrir a lista' : 'Recolher a lista'); }; $('#m-mini').onclick = function () { var m = box.classList.toggle('mini'); this.setAttribute('aria-label', m ? 'Abrir a lista' : 'Recolher a lista'); }; $('#m-x').onclick = function () { if (YT_ && YT_.stopVideo) YT_.stopVideo(); tocando = fundo = false; estado(); abrir(false); if (!compacto.matches) $('#b-musica').focus(); };
