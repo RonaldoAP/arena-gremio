@@ -7,9 +7,11 @@
 <link rel="icon" type="image/png" href="escudos/gre.png">
 <title>Pênaltis na Arena</title>
 <meta name="description" content="Bata e defenda pênaltis na Arena do Grêmio em 3D.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Arena 3D por @oronaldox"><meta property="og:title" content="Pênaltis na Arena"><meta property="og:description" content="Bata e defenda pênaltis na Arena do Grêmio em 3D. Consegue ganhar do Flamengo?"><meta property="og:url" content="https://www.ronaldox.com.br/gremio/penalti.html"><meta property="og:image" content="https://www.ronaldox.com.br/gremio/img/link-penaltis.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Cobrança de pênalti na Arena do Grêmio em 3D"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="img/icone-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Arena 3D">
 <meta name="theme-color" content="#071a36">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Roboto:wght@400;500;600;700&family=Roboto+Slab:wght@600&display=swap">
+<link id="fontes" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Roboto:wght@400;500;600;700&family=Roboto+Slab:wght@600&display=swap">
 <style>
 html,body,body *{touch-action:manipulation}
 :root{--azul:#0d86da;--gre:#0b74bd;--escuro:#061020;--cond:"Roboto Condensed","Arial Narrow",Arial,sans-serif}
@@ -24,7 +26,7 @@ button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text
 #nota{position:fixed;z-index:3;left:50%;bottom:110px;transform:translate(-50%,10px);opacity:0;font:800 26px/1 var(--cond);background:var(--escuro);padding:12px 20px;border-radius:99px;transition:opacity .15s,transform .2s}#nota.on{opacity:1;transform:translate(-50%,0)}#nota.n2{color:#4af090}#nota.n1{color:#ffe07a}#nota.n0{color:#ff9d8f}
 #grito{position:fixed;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);opacity:0;transition:opacity .16s,transform .2s;font:italic 900 clamp(54px,12vw,150px)/.9 var(--cond);text-align:center;text-shadow:0 8px 40px #000a;pointer-events:none;white-space:nowrap}#grito.ruim{color:#ffd9d2}#grito.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #caixa{position:fixed;z-index:6;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;background:#04102299}#caixa h1{font:italic 900 clamp(44px,9vw,104px)/.92 var(--cond)}#caixa p{max-width:34ch;font-size:17.5px;color:#d9e8f7}#caixa p b{color:#fff}#caixa .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}#caixa button,#caixa a{padding:17px 30px;border-radius:99px;font:800 21px/1 var(--cond);background:#fff;color:#0a1420}#caixa button.l,#caixa a.l{background:var(--escuro);color:#fff}#caixa small{color:#b9cde2;font-size:14px;max-width:44ch}
-#carga{position:fixed;inset:0;z-index:9;background:#061226;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .5s;font:700 20px/1 var(--cond)}#carga img{height:110px}#carga.fim{opacity:0;pointer-events:none}
+#carga{position:fixed;inset:0;z-index:9;background:#061226;display:grid;align-content:end;justify-items:center;gap:16px;padding:0 20px max(44px,calc(env(safe-area-inset-bottom) + 30px));text-align:center;transition:opacity .5s;font:800 30px/1 var(--cond)}#carga picture,#carga picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#carga::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#06122600 34%,#061226cc 66%,#061226f5 84%)}#carga>:not(picture){position:relative;z-index:2}#carga .barra{width:min(250px,64vw);height:5px;border-radius:9px;overflow:hidden;background:#ffffff2e}#carga .barra i{display:block;height:100%;width:6%;border-radius:9px;background:#2f9df0;transition:width .4s}.feito{font:500 15px/1.4 Roboto,system-ui,sans-serif;color:#dbe7f4}.feito a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:10px 2px}#carga .feito a{pointer-events:auto}#carga.fim{opacity:0;pointer-events:none}#carga.fim .feito a{pointer-events:none}
 @media (max-width:700px){#placar{top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:20px;padding:8px 13px}#placar img{height:25px}#placar strong{font-size:25px;min-width:60px}#dica{font-size:17px;padding:12px 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -35,7 +37,7 @@ button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text
 <div id="placar" hidden><div>GRE<img data-e="gre" alt=""><div class="bolas" id="bg"></div></div><strong id="pt">0 × 0</strong><div><img data-e="fla" alt="">FLA<div class="bolas d" id="bf"></div></div></div>
 <div id="mira"></div><div id="anel"></div><div id="nota" role="status"></div><div id="dica" role="status" hidden></div><div id="grito" role="status" aria-live="assertive"></div>
 <div id="caixa" hidden></div>
-<div id="carga"><img data-e="gre" alt=""><span>Abrindo a Arena</span></div>
-<script src="penalti-cc18f6a8.min.js"></script>
+<div id="carga"><picture><source media="(orientation:portrait)" srcset="img/penalti-alta.webp"><img src="img/penalti-larga.webp" alt="" fetchpriority="high"></picture><img class="esc" src="img/escudo.webp" alt="" width="70" height="83" style="height:84px;width:auto"><span>PÊNALTIS NA ARENA</span><div class="barra"><i></i></div><p class="feito">Feito por <a href="https://www.instagram.com/oronaldox/" target="_blank" rel="noopener">@oronaldox</a></p></div>
+<script src="penalti-137b298e.min.js"></script>
 </body>
 </html>

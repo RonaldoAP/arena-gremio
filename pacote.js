@@ -24,11 +24,32 @@
   };
   function plana(g) { var p = g.attributes.position, n = p.count; if (g.isInstancedBufferGeometry || n > 400 || n < 3) return false; var a = [p.getX(0), p.getY(0), p.getZ(0)], k = 0, u, N, i, v = function (i) { return [p.getX(i) - a[0], p.getY(i) - a[1], p.getZ(i) - a[2]]; }; for (i = 1; i < n; i++) { var w = v(i); if (!u) { if (Math.hypot(w[0], w[1], w[2]) > 1e-4) u = w; continue; } if (!N) { var c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(c[0], c[1], c[2]); if (l > 1e-6) N = [c[0] / l, c[1] / l, c[2] / l]; continue; } if (Math.abs(N[0] * w[0] + N[1] * w[1] + N[2] * w[2]) > 1e-3) return false; } return !!N; }
   // compila os efeitos dos objetos visíveis e espera a placa terminar, sem travar a página
-  window.COMPILA = function (ren, cena, cam, so) {                          // so: apenas este grupo, mesmo escondido
-    var f = function (g) { if (so) so.traverse(g); else cena.traverseVisible(g); }, usa = new Map();
+  window.COMPILA = function (ren, cena, cam, so) {                          // so: apenas este grupo ou esta lista, mesmo escondidos
+    var lista = Array.isArray(so), f = function (g) { if (lista) so.forEach(g); else if (so) so.traverse(g); else cena.traverseVisible(function (o) { if (o.layers.mask) g(o); }); }, usa = new Map();
     // transparente de dois lados é desenhado duas vezes pelo three.js. Quando dá no mesmo (peça plana, luz somada ou sombra com máscara), desenha uma só
-    (so || cena).traverse(function (o) { var m = o.material; if (!m || !m.transparent || m.side !== 2) return; usa.set(m, usa.get(m) !== false && (m.blending === 2 || m.stencilWrite && m.stencilFunc === 517 || plana(o.geometry))); }); usa.forEach(function (v, m) { if (v) m.umaVez = true; });
+    (lista ? { traverse: f } : so || cena).traverse(function (o) { var m = o.material; if (!m || !m.transparent || m.side !== 2) return; usa.set(m, usa.get(m) !== false && (m.blending === 2 || m.stencilWrite && m.stencilFunc === 517 || plana(o.geometry))); }); usa.forEach(function (v, m) { if (v) m.umaVez = true; });
     var gl = ren.getContext(), ext = gl.getExtension('KHR_parallel_shader_compile'), t0 = performance.now(), i = 0; performance.mark('compila-ini'); ren.compile({ isScene: true, environment: cena.environment, fog: cena.fog, traverse: f, traverseVisible: function (g) { cena.traverseVisible(g); } }, cam);
-    return new Promise(function (ok) { (function v() { var l = ren.info.programs; while (ext && i < l.length && gl.getProgramParameter(l[i].program, ext.COMPLETION_STATUS_KHR)) i++; if (!ext || i >= l.length || performance.now() - t0 > 8000) { performance.mark('compila-fim', { detail: i + ' de ' + l.length }); ok(); } else setTimeout(v, 12); })(); });
+    return new Promise(function (ok) { (function v() { var l = ren.info.programs; while (ext && i < l.length && gl.getProgramParameter(l[i].program, ext.COMPLETION_STATUS_KHR)) i++; if (!ext || i >= l.length || performance.now() - t0 > 8000) { performance.mark('compila-fim', { detail: i + ' de ' + l.length }); l.forEach(function (p) { if (!p.lido) { p.lido = true; p.getUniforms(); p.getAttributes(); } }); ok(); } else setTimeout(v, 12); })(); });
+  };
+  // espera a placa terminar o que já foi pedido, sem travar a página
+  window.PLACA = function (ren, max) { var gl = ren.getContext(), f = gl.fenceSync && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); return new Promise(function (ok) { (function v() { if (!f || performance.now() - t0 > (max || 4000) || gl.clientWaitSync(f, 0, 0) !== gl.TIMEOUT_EXPIRED) { if (f) gl.deleteSync(f); ok(); } else setTimeout(v, 10); })(); }); };
+  /* Abertura em etapas: guarda() tira da vista o que pode chegar depois; solta() devolve um material por vez, na ordem de nivel(), já compilado e com uma pausa para a placa.
+     Preparar tudo de uma vez travava a primeira visita por vários segundos. */
+  window.ETAPAS = function (ren, cena, cam) {
+    var fila = [];
+    return {
+      guarda: function (nivel) { cena.traverse(function (o) { var n = o.material && nivel(o); if (n) fila.push({ o: o, m: o.layers.mask, n: n }); }); fila.forEach(function (k) { k.o.layers.mask = 0; }); },
+      solta: function () {
+        var L = [], M = new Map(); fila.forEach(function (k) { var c = Array.isArray(k.o.material) ? k.o.material[0] : k.o.material, g = M.get(c); if (!g) { M.set(c, g = { n: k.n, l: [] }); L.push(g); } g.n = Math.min(g.n, k.n); g.l.push(k); }); L.sort(function (a, b) { return a.n - b.n; }); fila = [];
+        // o que está escondido e não é do cenário de fora só volta para a lista: é preparado quando for usado
+        var aVista = function (o) { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+        var volta = function (g) { g.l.forEach(function (k) { k.o.layers.mask |= k.m; }); };
+        var pausa = function () { return new Promise(function (ok) { var r = 0, f = function () { if (!r) { r = 1; ok(); } }; requestAnimationFrame(function () { requestAnimationFrame(f); }); setTimeout(f, 300); }).then(function () { return window.PLACA(ren, 1500); }); };
+        return L.reduce(function (p, g) { return p.then(function () {
+          var l = g.l.map(function (k) { return k.o; }), n = ren.info.programs.length; if (g.n > 2 && !l.some(aVista)) return volta(g);
+          return window.COMPILA(ren, cena, cam, l).then(function () { volta(g); if (ren.info.programs.length > n) return pausa(); });
+        }).catch(function (e) { console.warn('etapa', e); volta(g); }); }, Promise.resolve());
+      }
+    };
   };
 })();
