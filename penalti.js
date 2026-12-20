@@ -21,7 +21,8 @@
   var CHU = ['chute1', 'chute2', 'chute3'], ANTES = 1.18;
   function batedor(a, t, c) {
     var n = CHU[c ? c.clipe : 0], C = MV.C[n], yA = Math.atan2(G - PX, c && c.alvo ? c.alvo.z : 0), yaw = Math.PI / 2 + (yA - Math.PI / 2) * (.25 + .75 * sv((t + .34) / .24)), p = a.p, fim = c && c.r, tt = t - .85, vx = 0; a.boca = 0;
-    MV.pega(A1, n, C.c + t); if (t < -ANTES + .35) { MV.pega(A3, n, C.c - ANTES); MV.pega(A2, 'parado1', rel, true); A2.x = A3.x + A2.x * .4; A2.z = A3.z + A2.z * .4; MV.junta(p, A2, A1, t < -ANTES ? 0 : sv((t + ANTES) / .35)); } else MV.junta(p, A1, A1, 0);
+    MV.pega(A1, n, C.c + t); if (t < -ANTES + .42) { /* espera: de frente para o gol, ereto, pernas afastadas e braços soltos */ MV.pega(A3, n, C.c - ANTES); MV.junta(A2, P.firme, P.neutro, .06 + .06 * Math.sin(rel * 1.9)); MV.olha(A2, .05 * Math.sin(rel * .7)); A2.x = A3.x; A2.z = A3.z; MV.junta(p, A2, A1, t < -ANTES ? 0 : sv((t + ANTES) / .42)); } else MV.junta(p, A1, A1, 0);
+    p.x *= 1 - .62 * (1 - sv((t + ANTES) / .85));      // sai quase atrás da bola e abre a corrida aos poucos
     if (!fim || tt <= 0) { a.fase = 0; a.v = 0; a.px = undefined; MV.aplica(a.M, 'h', p, mundo(PX, 0, yaw)); sombra(a); return; }
     // reação: corre para o abraço ou lamenta
     var k = sv(tt / .55); if (a.px === undefined) { MV.ponto(a.M, 'h', 0, p3); a.px = p3.x; a.pz = p3.z; a.yaw = yaw; a.ult = t; } var dt = Math.min(.05, Math.max(0, t - a.ult)); a.ult = t;
@@ -41,7 +42,7 @@
   }
   function goleiro(a, dt, bola_, c) {
     var q = a.g, s = q.s, p = a.p, alt, fim = c && c.r, com = fim && fim !== 'gol'; a.boca = 0;
-    var perto_ = c && !c.r ? sv((tf + .75) / .5) : 0, b = .5 + .5 * Math.sin(rel * 6.4), pulo_ = (1 - perto_) * Math.max(0, Math.sin(rel * 6.4)) * .035; MV.junta(A1, P.base, P.alto, (b * .8) * (1 - perto_ * .8));
+    var perto_ = c && !c.r ? sv((tf + .75) / .5) : 0, b = .5 + .5 * Math.sin(rel * 6.4), pulo_ = 0; MV.junta(A1, P.base, P.alto, (b * .8) * (1 - perto_ * .8)); if (perto_ < 1) MV.junta(A1, P.guarda, A1, perto_);
     if (!s) { q.z += (q.hz - q.z) * Math.min(1, dt * 5); MV.junta(p, A1, A1, 0); p.x = Math.sin(rel * 3.2) * .09 * (1 - perto_ * .6); p.z = 0; p.h = pulo_; MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2)); sombra(a); return capsulas(a, dt); }
     s.t += dt; var u = s.t, k1 = sv(u / s.carga), e = function (n) { return s.lado < 0 ? MV.espelha(A3, P[n]) : P[n]; };
     if (s.meio) { var kk = sv(u / Math.max(.12, s.em * .75)), volta = sv((u - s.em - .9) / .5); MV.junta(p, A1, P[s.tipo], kk * (1 - volta)); p.x = (s.z - q.z) * kk; p.z = 0; MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2)); if (s.tipo === 'cima') { var ya = Math.max(0, s.y - 2.12) * 1.0 + .10, f = lim((u - s.em * .25) / (s.em * 1.5), 0, 1); MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2), p.alt + 4 * ya * f * (1 - f)); } }
@@ -143,10 +144,10 @@
   // ---- câmera
   var cp = V(0, 9, 0), ca = V(0, 8, 0), de = V(0, 0, 0), da = V(0, 0, 0), bp = V(0, 0, 0);
   function camera(dt, ja) {
-    var at = D && !eu() && !pe(), f, larg, dist, vel = 4.2; if (at) { de.set(G + 5.1, 8.75, golG && golG.g ? golG.g.z * .3 : 0); da.set(PX, 7.8, 0); larg = 9.4; dist = 5.3; } else { de.set(PX - (pe() ? 7.0 : 10.2), pe() ? 9.1 : 9.9, pe() ? -.35 : .75); da.set(G, pe() ? 7.75 : 7.0, pe() ? .05 : -.1); dist = G - de.x; larg = pe() ? 9.3 : 13.2; }
-    if (cob && cob.foi && !at) { var k_ = sv(B.t / .55); de.x += (pe() ? 3.2 : 5.4) * k_; de.y -= .35 * k_; da.y += .4 * k_; da.z += lim(B.z, -3.5, 3.5) * .30 * k_; larg -= (pe() ? 1.2 : 3.4) * k_; vel = 3; } if (cob && cob.foi && at) { da.z += lim(B.z, -4, 4) * .18; }
+    var at = D && !eu() && !pe(), f, larg, dist, vel = 4.2; if (at) { de.set(G + 5.1, 8.75, golG && golG.g ? golG.g.z * .3 : 0); da.set(PX, 7.8, 0); larg = 9.4; dist = 5.3; } else { de.set(PX - (pe() ? 11 : 15), pe() ? 11 : 11.4, 0); da.set(G, pe() ? 7.2 : 6.55, 0); dist = G - de.x; larg = pe() ? 9.3 : 10.4 * cam.aspect; }
+    if (cob && cob.foi && !at) { var k_ = sv(B.t / .55); de.x += (pe() ? 4 : 5) * k_; de.y -= .35 * k_; da.y += .4 * k_; da.z += lim(B.z, -3.5, 3.5) * .30 * k_; larg -= .6 * k_; vel = 3; } if (cob && cob.foi && at) { da.z += lim(B.z, -4, 4) * .18; }
     if (fase === 'inicio' || fase === 'carga') { var a = rel * .05; de.set(30 + Math.sin(a) * 6, 12.5, 15 * Math.cos(a)); da.set(G + 4, 11, 0); larg = 30; dist = 28; }
-    f = 2 * Math.atan(larg / 2 / dist / cam.aspect) * 180 / Math.PI; f = lim(f, at ? 50 : 27, 72); var k = ja || calmo ? 1 : 1 - Math.exp(-dt * vel); cp.lerp(de, k); ca.lerp(da, k); cam.position.copy(cp); if (tremor > .01 && !calmo) { cam.position.y += Math.sin(rel * 71) * .035 * tremor; cam.position.z += Math.sin(rel * 57) * .03 * tremor; tremor *= Math.exp(-dt * 6); } cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(ca); var ol = window.PEN && PEN.olho; if (ol) { cam.position.set(ol[0], ol[1] + 7, ol[2]); cam.fov = ol[6]; cam.updateProjectionMatrix(); cam.lookAt(ol[3], ol[4] + 7, ol[5]); } cam.updateMatrixWorld();
+    f = 2 * Math.atan(larg / 2 / dist / cam.aspect) * 180 / Math.PI; f = lim(f, at ? 50 : 19, 72); var k = ja || calmo ? 1 : 1 - Math.exp(-dt * vel); cp.lerp(de, k); ca.lerp(da, k); cam.position.copy(cp); if (tremor > .01 && !calmo) { cam.position.y += Math.sin(rel * 71) * .035 * tremor; cam.position.z += Math.sin(rel * 57) * .03 * tremor; tremor *= Math.exp(-dt * 6); } cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(ca); var ol = window.PEN && PEN.olho; if (ol) { cam.position.set(ol[0], ol[1] + 7, ol[2]); cam.fov = ol[6]; cam.updateProjectionMatrix(); cam.lookAt(ol[3], ol[4] + 7, ol[5]); } cam.updateMatrixWorld();
   }
 
   // ---- laço
