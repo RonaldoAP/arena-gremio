@@ -3,7 +3,7 @@
 window.CriarMovimento = function (T, GE) {
   'use strict';
   var C = {}, PAI = [-1, 0, 1, 0, 0, 3, 4, 5, 6, 1, 1, 9, 10, 11, 12], J = {}, v = new T.Vector3(), w = new T.Vector3(), q = new T.Quaternion(), m4 = new T.Matrix4(), qa = new T.Quaternion(), qb = new T.Quaternion(), NULA = function () { var p = { q: new Float32Array(60), x: 0, z: 0, h: 0 }; for (var i = 0; i < 15; i++) p.q[i * 4 + 3] = 1; return p; };
-  function bin(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); }
+  function bin(s) { if (typeof s !== 'string') return new Int16Array(s.buffer); var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); }
   for (var k in window.GENTE_MOV) { var o = window.GENTE_MOV[k]; C[k] = Object.assign({}, o, { q: bin(o.q), p: bin(o.p), D: (o.n - 1) / o.fps }); }
   ['h', 'f'].forEach(function (s) { var j = GE.J[s], L = []; [[j.q, 1], [j.t, 1], [j.c, 1], [j.x, -1], [j.x, 1], [j.jo, -1], [j.jo, 1], [j.p, -1], [j.p, 1], [j.o, -1], [j.o, 1], [j.e, -1], [j.e, 1], [j.u, -1], [j.u, 1]].forEach(function (a) { L.push(new T.Vector3(a[0].x * a[1], a[0].y, a[0].z)); }); J[s] = L; });
   function pega(p, nome, t, gira) {                                         // gira = repete em ciclo

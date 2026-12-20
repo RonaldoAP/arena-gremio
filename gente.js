@@ -1,7 +1,7 @@
 /* Pessoas: jogadores e torcida. Figuras próprias (scripts/gente.py), com ossos, roupas pintadas no shader e sprites tirados dos próprios modelos para quem está longe. */
-window.CriarGente = function (T, ren, celular) {
+window.CriarGente = function (T, ren, celular, depois) {      // depois: quem chama tira as fotos da torcida quando os efeitos estiverem compilados
   'use strict';
-  var D = window.ARENA_GENTE, CL = window.ARENA_CLIMA, ESC = window.ESCUDOS_IMG || {}, bin = atob(D.b), by = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); D.b = null;
+  var D = window.ARENA_GENTE, CL = window.ARENA_CLIMA, ESC = window.ESCUDOS_IMG || {}, by = D.b, i; if (typeof by === 'string') { var bin = atob(by); by = new Uint8Array(bin.length); for (i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); } D.b = null;
   var pecas = {}; D.p.forEach(function (p) { pecas[p.s + p.n + p.l] = p; });
   var C = function (h) { return new T.Color(h).convertSRGBToLinear(); }, V = function (x, y, z) { return new T.Vector3(x, y, z); }, lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -118,7 +118,7 @@ window.CriarGente = function (T, ren, celular) {
   // ---- sprites: cada pessoa fotografada em 3 poses e 5 ângulos, uma vez, na abertura
   var LC = 64, AC = 136, ALT = 2.16, LAR = ALT * LC / AC, rt = new T.WebGLRenderTarget(2048, 2048, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, samples: 4 }); rt.texture.anisotropy = 4;
   var geos = elenco.map(function (r) { return montar(r.s, r.p, 1); });
-  (function () {
+  function fotografa() {
     var ce = new T.Scene(), ca = new T.OrthographicCamera(-LAR / 2, LAR / 2, ALT / 2, -ALT / 2, .1, 20), el = .20, alvo = ren.getRenderTarget(), cc = new T.Color(), ca0; ren.getClearColor(cc); ca0 = ren.getClearAlpha(); var ac = ren.autoClear; ren.autoClear = false; ren.setClearColor(0x000000, 0);
     rt.scissorTest = true; rt.scissor.set(0, 0, 2048, 2048); rt.viewport.set(0, 0, 2048, 2048); ren.setRenderTarget(rt); ren.clear();
     elenco.forEach(function (r, v) {
@@ -127,7 +127,8 @@ window.CriarGente = function (T, ren, celular) {
       ce.remove(o); m.dispose();
     });
     ren.setRenderTarget(alvo); ren.autoClear = ac; ren.setClearColor(cc, ca0);
-  })();
+  }
+  if (depois) { var pre = new T.Mesh(geometria(geos[0]), material(elenco[0])), a0 = ren.getRenderTarget(); ren.setRenderTarget(rt); ren.compile(Object.assign(new T.Scene(), { children: [pre] }), new T.OrthographicCamera()); ren.setRenderTarget(a0); } else fotografa();
 
   // ---- torcida: sprite para todos, modelo 3D para quem está perto da câmera
   var pub = { U: null }; function torcida(o) {                                                     // o: {pos, dir, inf, geral(id), visita(id), U}
@@ -155,5 +156,5 @@ window.CriarGente = function (T, ren, celular) {
     };
     return m;
   }
-  return { U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
+  return { fotografa: fotografa, U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
 };

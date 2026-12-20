@@ -1,5 +1,5 @@
 /* Veículos modelados por seções (em metros, frente em +x). Parte: 0 pintura, 1 vidro, 2 borracha e plástico, 3 farol, 4 lanterna, 5 roda, 6 carga clara. */
-window.CriarVeiculos = function (T, leve) {
+window.CriarVeiculos = function (T, leve, longe) {
   'use strict';
   // seção: x, base, meia largura no ombro, altura do ombro, meia largura do teto, altura do teto | faixa até a próxima: b lataria, w para-brisa, v janela, p coluna
   var M = {
@@ -10,7 +10,7 @@ window.CriarVeiculos = function (T, leve) {
     caminhao: { s: [[4.1, .55, 1.0, 1.1, .98, 1.2, 'w'], [3.75, .45, 1.12, 1.25, 1.0, 2.45, 'v'], [2.9, .45, 1.12, 1.25, 1.02, 2.55, 'p'], [2.3, .45, 1.12, 1.25, 1.02, 2.55, 'b'], [2.25, .55, .95, 1.1, .9, 1.2, 'b'], [2.1, .6, .95, 1.1, .9, 1.2, 'b']], e: 0, ex: [3.0, -2.2, -3.1], r: .48, bau: [2.0, -4.1, 1.22, 1.05, 3.35] }
   };
   function faz(m) {
-    var P = [], N = [], Q = [], seg = leve ? 8 : 12;
+    var P = [], N = [], Q = [], seg = longe ? 6 : leve ? 8 : 12;
     function tri(a, b, c, na, nb, nc, k) { P.push.apply(P, a.concat(b, c)); N.push.apply(N, na.concat(nb, nc)); Q.push(k, k, k); }
     function plano(v, n, k) { tri(v[0], v[1], v[2], n, n, n, k); tri(v[0], v[2], v[3], n, n, n, k); }
     function caixa(x0, x1, y0, y1, z0, z1, k) { plano([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [1, 0, 0], k); plano([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], k); plano([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [0, 1, 0], k); plano([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], k); plano([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [0, 0, -1], k); }
