@@ -161,7 +161,9 @@
   });
   function solta(e) { delete pin[e.pointerId]; var b = baixo; baixo = null; if (!b || b.d > 6 || b.n > 1 || viagem || e.type !== 'pointerup') return; if (modo !== 'arena' && modo !== 'setores' && modo !== 'bloco') return; var a = acha(e); if (!a) return; if (modo === 'bloco' && a.t === sel.t && a.b === sel.b) { sel.f = a.f; sel.c = a.c; marcar(); } else abrirBloco(a.t, a.b, a.f, a.c); }
   canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta); canvas.addEventListener('pointerleave', function () { if (!baixo) { sopro(null); if (AR) AR.realcar(null); } });
-  canvas.addEventListener('dblclick', function () { if (modo === 'bloco') ir('vista'); });
+  // dois cliques na cadeira abrem a vista só com o mouse e com o bloco já aberto; no dedo, dois toques seguidos são só dois toques
+  var duplo2 = []; canvas.addEventListener('pointerdown', function (e) { duplo2 = [duplo2[1], e.pointerType === 'mouse' && modo === 'bloco' && !viagem]; });
+  canvas.addEventListener('dblclick', function () { if (modo === 'bloco' && duplo2[0] && duplo2[1]) ir('vista'); });
   canvas.addEventListener('wheel', function (e) { if (!olhando()) return; e.preventDefault(); cam.fov = lim(cam.fov * (e.deltaY > 0 ? 1.06 : .94), 18, 78); cam.updateProjectionMatrix(); }, { passive: false });
   // ---- horário: dia, fim de tarde e noite. ?hora=dia abre direto; a escolha fica guardada
   var CL = window.ARENA_CLIMA; function hora(n, ja) { CL.mudar(n, ja || calmo); $$('#clima button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === CL.nome())); }); doc.setAttribute('data-hora', CL.nome()); try { localStorage.setItem('arena-hora', CL.nome()); } catch (e) { /* sem armazenamento */ } }
