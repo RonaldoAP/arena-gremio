@@ -1,0 +1,54 @@
+/* Chegada ao jogo: a festa da torcida no alto da rampa Oeste e o caminho a pé, da rua até a cadeira.
+   A festa é cenário (gente, bandeiras, sinalizadores, bumbos e barracas); o caminho é uma lista de pontos que app.js percorre. */
+window.CriarChegada = function (T, AR, FS, celular) {
+  'use strict';
+  var g = new T.Group(), CL = window.ARENA_CLIMA, t = { value: 0 }, RA = AR.dados.rampas.oeste, i, j, h = function (k) { var x = Math.sin(k * 127.1) * 43758.5453; return x - Math.floor(x); }, ESC = window.ESCUDOS_IMG || {}; AR.grupo.add(g);
+  // ---- o caminho: [x, altura do chão, z, velocidade em m/s]
+  var rua = RA.slice(9, 47).filter(function (_, i) { return i % 3 === 0; }).map(function (p) { return [p[0], p[2], p[1], 8.5]; });
+  rua.forEach(function (p, i) { if (i > rua.length - 4) p[3] = 5; });
+  var TR = [
+    { sala: '', p: rua.concat([[-1.2, 0, -154.6, 4.2], [.6, 0, -149.6, 3.8], [.2, 0, -142, 3.6], [-1.6, 0, -133, 3.8], [-3.8, 0, -122, 4.4], [-4.9, 0, -113.6, 4.2], [-4.9, 0, -109.4, 3.6]]) },
+    { sala: 'saguao', p: [[-4.9, 0, -109.4, 3.6], [-4.9, 0, -105.4, 2.6], [-4.8, 0, -102.6, 3], [-1.5, 0, -100.8, 4], [5, 0, -99.7, 4.6], [11, 0, -100.2, 4.8], [18, 0, -99.6, 4.6], [23.4, 0, -98.0, 3.6], [24.8, .15, -97.5, 3], [30.4, 3.35, -97.5, 3]] },
+    { sala: 'corredor', p: [[26.8, 0, -79, 3], [23, 0, -78.6, 4], [15, 0, -78.2, 4.6], [9, 0, -77.9, 4.2], [6.4, 0, -76.4, 3], [5.74, 0, -74, 2.4], [5.74, 0, -71.6, 1.7], [5.74, 0, -69.9, 1.4]] }
+  ];
+  function destino(sel) { var n = AR.acharNumero(406) || AR.acharNumero(405), x5 = 1e9, b = n[1]; [35, 36, 37, 38].forEach(function (k) { var d = Math.abs(AR.P(AR.ub(3, k, -.5), 45, 0).x - 5.74); if (d < x5) { x5 = d; b = k; } }); sel.t = 3; sel.b = b; sel.f = 4; sel.c = 2; return sel; }
+
+  // ---- gente: duas alas cantando, da beira da rampa até os portões
+  var p = [], d = [], q = [], N = 0; function pessoa(x, y, z, ax, az) { var a = ax - x, b = az - z, m = Math.hypot(a, b) || 1; p.push(x, y, z); d.push(-a / m, -b / m); q.push(0, h(N++ * 1.7) * .9); }
+  var eixo = TR[0].p.slice(-7, -1); function noEixo(k) { var f = k * (eixo.length - 1), i = Math.min(eixo.length - 2, Math.floor(f)), a = eixo[i], b = eixo[i + 1]; f -= i; var dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); return [a[0] + dx * f, a[2] + dz * f, -dz / l, dx / l]; }
+  var ala = celular ? 15 : 26; for (i = 0; i < ala; i++) for (j = 0; j < (celular ? 2 : 4); j++) [-1, 1].forEach(function (s) { var k = (i + .5 * (j % 2) + h(i * 3 + j) * .4) / ala, e = noEixo(Math.min(.93, k)), r = 2.9 + j * .95 + h(i * 7 + j + s) * .4, x = e[0] + e[2] * r * s, z = e[1] + e[3] * r * s; if (z < -153.5 || (Math.abs(x - 9) < 4.4 && Math.abs(z + 126) < 4.4)) return; pessoa(x, .02, z, e[0] + (h(i + j * 9) - .5) * 4, e[1] - 1.5); });
+  // na subida da rampa, encostados nas muretas
+  for (i = 28; i < RA.length - 6; i++) if (i % 2) [-1, 1].forEach(function (s) { var a = RA[i], b = RA[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), r = 3.75; if (h(i * 5 + s) < .25) return; pessoa(a[0] - dz / l * r * s, a[2] + .02, a[1] + dx / l * r * s, a[0], a[1] - .5); });
+  var U = { t: t, festa: { value: 0 }, luz: { value: .75 }, ola: { value: -99 }, pulo: { value: 0 } }, povo = window.GENTE.torcida({ pos: new Float32Array(p), dir: new Float32Array(d), inf: new Float32Array(q), U: U, geral: function () { return true; }, visita: function () { return false; }, fora: 1 }); povo.visible = true; g.add(povo); CL.ouvir(function (n) { U.luz.value = n === 'noite' ? .74 : 1; });
+
+  // sombra de contato no pé de cada pessoa
+  (function () { var tx = AR.cv(64, 64, function (c) { var k = c.createRadialGradient(32, 32, 2, 32, 32, 31); k.addColorStop(0, 'rgba(2,5,12,.72)'); k.addColorStop(.45, 'rgba(2,5,12,.34)'); k.addColorStop(1, 'rgba(2,5,12,0)'); c.fillStyle = k; c.fillRect(0, 0, 64, 64); }), n = p.length / 3, m = new T.InstancedMesh(new T.PlaneGeometry(.95, .95).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }), n), M = new T.Matrix4(); for (var i = 0; i < n; i++) m.setMatrixAt(i, M.makeTranslation(p[i * 3], p[i * 3 + 1] + .02, p[i * 3 + 2])); m.frustumCulled = false; m.renderOrder = 1; g.add(m); })();
+
+  // ---- sinalizadores: fumaça contínua (dois jogos de colunas se revezam), brasa e luz no chão
+  var PT = [[-5.6, -147.5, 0], [6.4, -146.2, 1], [-7.4, -138.2, 1], [6.6, -137.0, 2], [-9.2, -127.2, 0], [3.4, -121.4, 0], [-13.4, -118.6, 2], [9.8, -152.4, 0]], COR = FS.K3, VOLTA = 17, rl = [{ value: 0 }, { value: -VOLTA / 2 }];
+  var fum = rl.map(function (r) { var m = FS.criarFumaca(PT.map(function (a, i) { return { p: [a[0], 1.35, a[1]], c: COR[a[2]], n: celular ? 12 : 24, sobe: 11, raio: 2.5, ini: .05 + i * .05, dur: 8.5, vida: 8, vento: 1.5 }; }), r, VOLTA + 1.5, .62, g); m.visible = true; return m; });
+  var bp = new Float32Array(PT.length * 3); PT.forEach(function (a, i) { bp.set([a[0], 1.4, a[1]], i * 3); }); var bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(bp, 3));
+  var br = new T.Points(bg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: t, e: AR.escP }, vertexShader: 'uniform float t,e;varying float k;void main(){vec4 v=modelViewMatrix*vec4(position,1.);k=.7+.3*sin(t*43.+position.x*9.)*sin(t*71.+position.z);gl_PointSize=clamp(1.5*e/-v.z,2.,120.);gl_Position=projectionMatrix*v;}', fragmentShader: 'varying float k;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4((vec3(1.,.45,.14)*pow(max(0.,1.-r),2.6)+vec3(1.,.92,.78)*smoothstep(.22,.05,r))*k,1.);}' })); br.renderOrder = 9; br.frustumCulled = false; g.add(br);
+  var pg = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), ch = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: t, dia: CL.U.dia }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,dia;varying vec2 u;void main(){float r=length(u);gl_FragColor=vec4(vec3(.95,.42,.16)*pow(max(0.,1.-r),2.)*(.42+.10*sin(t*31.)*sin(t*47.))*(1.-dia*.85),1.);}' }); PT.forEach(function (a) { var m = new T.Mesh(pg, ch); m.position.set(a[0], .07, a[1]); m.scale.set(8, 1, 8); m.renderOrder = 3; g.add(m); });
+
+  // ---- bandeiras de mastro nas duas alas
+  [[-6.6, -143, .95], [7.4, -141.5, 1.1], [-8.6, -133.4, 1.15], [4.9, -131.0, .9], [-10.6, -123.2, 1], [1.8, -117.2, .95], [-7.2, -151.4, 1.1], [8.4, -149.6, 1]].slice(0, celular ? 5 : 8).forEach(function (a, i) { FS.mastro({ x: a[0], y: 0, z: a[1] }, a[2], (a[0] > -2 ? Math.PI * .9 : .25) + (h(i) - .5) * .5, g, i); });
+
+  // ---- peças sólidas: barracas, isopores e bumbos, com a luz do horário
+  function solido(ge, cor, x, y, z, ry, listra) { var m = new T.Mesh(ge, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: CL.uni({ c: { value: new T.Color(cor) }, s: { value: listra || 0 } }), vertexShader: 'varying vec3 p,o;void main(){o=position;vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: CL.GLSL + 'uniform vec3 c;uniform float s;varying vec3 p,o;void main(){vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(dot(n,cameraPosition-p)<0.)n=-n;vec3 a=c;if(s>0.)a=mix(a,vec3(.94,.96,.98),step(.5,fract(o.x*s)));vec3 q=p-vec3(0.,7.,0.);vec3 nt=a*(vec3(.36,.40,.50)+vec3(.50,.44,.30)*max(0.,n.y*.6+.4));gl_FragColor=vec4(mix(nt,a*luzDia(n,solNaEsplanada(q))*1.05,dia),1.);}', extensions: { derivatives: true } })); m.position.set(x, y, z); m.rotation.y = ry || 0; g.add(m); return m; }
+  var cx = function (a, b, c) { return new T.BoxGeometry(a, b, c); };
+  [[-15.5, -141, .9, 'CHURRASQUINHO'], [-19.5, -131, 1.1, 'BEBIDAS'], [15.6, -143, -1.0, 'PASTEL'], [19.5, -134.5, -1.15, 'ÁGUA E REFRI']].forEach(function (b, i) {
+    var s = Math.sin(b[2]), c = Math.cos(b[2]), L = function (x, z) { return [b[0] + c * x + s * z, b[1] - s * x + c * z]; }, e; [[-1.4, -1.1], [1.4, -1.1], [1.4, 1.1], [-1.4, 1.1]].forEach(function (k) { e = L(k[0], k[1]); solido(new T.CylinderGeometry(.03, .03, 2.3, 6), '#c9ced3', e[0], 1.15, e[1]); });
+    var te = new T.ConeGeometry(2.25, .75, 4, 1, true); te.rotateY(Math.PI / 4); te.scale(1, 1, .82); solido(te, i % 2 ? '#0f63b8' : '#1184d6', b[0], 2.66, b[1], b[2]); solido(cx(3.1, .26, 2.5), i % 2 ? '#0f63b8' : '#1184d6', b[0], 2.2, b[1], b[2], .9); e = L(0, .95); solido(cx(2.6, .95, .5), '#123a78', e[0], .48, e[1], b[2]); solido(cx(2.75, .05, .62), '#d8dde2', e[0], .98, e[1], b[2]);
+    var cv = AR.cv(512, 96, function (x, w, hh) { x.fillStyle = '#0b1f44'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; x.font = '900 64px "Roboto Condensed",Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b[3], w / 2, hh * .54, w * .94); }); e = L(0, 1.29); var pl = new T.Mesh(new T.PlaneGeometry(2.3, .42), new T.MeshBasicMaterial({ map: cv, toneMapped: false })); pl.position.set(e[0], .55, e[1] + 0); pl.rotation.y = b[2]; g.add(pl);
+    for (j = 0; j < 3; j++) { e = L(-1.9 - j * .1, -.4 + j * .75); if (j < 2) solido(cx(.62, .42, .42), '#eef2f5', e[0], .21, e[1], b[2]); }
+  });
+  [[-4.6, -144.4], [5.4, -142.4], [-6.2, -135.6]].forEach(function (b) { solido(new T.CylinderGeometry(.36, .36, .42, 20).rotateX(Math.PI / 2).rotateZ(.2), '#1184d6', b[0], 1.06, b[1], b[0] < 0 ? Math.PI / 2 : -Math.PI / 2, 2.2); });
+  if (ESC.gre) { var fa = AR.cv(1024, 200, function (x, w, hh) { x.fillStyle = '#f2f5f8'; x.fillRect(0, 0, w, hh); x.fillStyle = '#0b78c6'; x.fillRect(0, 0, w, 26); x.fillRect(0, hh - 26, w, 26); x.fillStyle = '#0c1017'; x.font = '900 118px "Roboto Condensed",Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('HOJE TEM GRÊMIO', w * .54, hh * .53, w * .80); x.drawImage(ESC.gre, 26, 30, 118, 140); }), fx = new T.Mesh(new T.PlaneGeometry(8.2, 1.6, 24, 2), new T.MeshBasicMaterial({ map: fa, side: T.DoubleSide, toneMapped: false })); fx.position.set(-2.4, 5.1, -119.5); fx.rotation.y = Math.PI; g.add(fx); [[-6.6], [1.8]].forEach(function (a) { solido(new T.CylinderGeometry(.05, .05, 6, 8), '#b8c4d0', a[0], 3, -119.5); }); }
+
+  var ord = 0, lc = new T.Vector3(), tiro = 3;
+  return { grupo: g, TR: TR, destino: destino, quadro: function (dt, cam, on, perto_, soltar) {
+    g.visible = on; if (!on) return; t.value += dt; rl.forEach(function (r) { r.value += dt; if (r.value > VOLTA) r.value -= VOLTA; }); povo.perto(cam); lc.copy(cam.position); AR.grupo.worldToLocal(lc); ord -= dt; if (ord <= 0) { ord = .3; fum.forEach(function (m) { m.ordena(lc); }); }
+    U.festa.value = perto_ ? .35 + .35 * Math.sin(t.value * .5) : 0; if (!soltar) return; tiro -= dt; if (tiro <= 0) { tiro = 1.1 + Math.random() * 1.6; FS.estouro((Math.random() - .5) * 46, 24 + Math.random() * 13, -134 - Math.random() * 16, 13 + Math.random() * 5); }
+  } };
+};

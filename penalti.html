@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" data-hora="noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="escudos/gre.png">
+<title>Pênaltis na Arena</title>
+<meta name="description" content="Bata e defenda pênaltis na Arena do Grêmio em 3D.">
+<meta name="theme-color" content="#071a36">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Roboto:wght@400;500;600;700&family=Roboto+Slab:wght@600&display=swap">
+<style>
+:root{--azul:#0d86da;--gre:#0b74bd;--escuro:#061020;--cond:"Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#061226;color:#fff;font:500 16px/1.45 Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}[hidden]{display:none!important}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#placar{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;gap:0 14px;background:var(--escuro);border-radius:14px;padding:9px 16px;font:800 24px/1 var(--cond)}
+#placar img{height:30px;vertical-align:-8px;margin:0 7px}#placar strong{font-size:29px;min-width:76px;text-align:center}.bolas{display:flex;gap:5px;margin-top:8px;min-height:11px}.bolas i{width:11px;height:11px;border-radius:50%;background:#ffffff26}.bolas .g{background:#2fd06e}.bolas .e{background:#e5402f}.bolas .v{box-shadow:0 0 0 2px #ffd23c}#placar .d{justify-content:flex-end}
+.canto{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));height:46px;min-width:46px;padding:0 16px;border-radius:99px;background:var(--escuro);font:700 17px/46px var(--cond);text-align:center}#voltar{left:max(14px,env(safe-area-inset-left))}#som{right:max(14px,env(safe-area-inset-right))}
+#dica{position:fixed;z-index:3;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);background:var(--escuro);border-radius:99px;padding:13px 22px;font:700 19px/1.15 var(--cond);text-align:center;max-width:calc(100vw - 28px)}
+#forca{position:fixed;z-index:3;left:50%;bottom:92px;transform:translateX(-50%);width:min(340px,76vw);height:18px;border-radius:99px;background:#061020d9;overflow:hidden;opacity:0;transition:opacity .15s}#forca.on{opacity:1}#forca::before{content:"";position:absolute;left:60%;width:22%;top:0;bottom:0;background:#2fd06e66}#forca i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3aa6ff,#bfe6ff);border-radius:99px}
+#mira{position:fixed;z-index:2;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:4px solid #ffd23c;box-shadow:0 0 0 2px #0008,inset 0 0 0 2px #0006;pointer-events:none;opacity:0}#mira.on{opacity:1}#mira::after{content:"";position:absolute;inset:18px;border-radius:50%;background:#ffd23c}
+#grito{position:fixed;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%) scale(.86);opacity:0;transition:opacity .16s,transform .2s;font:italic 900 clamp(54px,12vw,150px)/.9 var(--cond);text-align:center;text-shadow:0 8px 40px #000a;pointer-events:none;white-space:nowrap}#grito.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#caixa{position:fixed;z-index:6;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:24px;background:#04102299}#caixa h1{font:italic 900 clamp(44px,9vw,104px)/.92 var(--cond)}#caixa p{max-width:34ch;font-size:17.5px;color:#d9e8f7}#caixa .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}#caixa button,#caixa a{padding:17px 30px;border-radius:99px;font:800 21px/1 var(--cond);background:#fff;color:#0a1420}#caixa button.l,#caixa a.l{background:var(--escuro);color:#fff}#caixa small{color:#b9cde2;font-size:14px;max-width:44ch}
+#carga{position:fixed;inset:0;z-index:9;background:#061226;display:grid;place-content:center;justify-items:center;gap:20px;transition:opacity .5s;font:700 20px/1 var(--cond)}#carga img{height:110px}#carga.fim{opacity:0;pointer-events:none}
+@media (max-width:700px){#placar{top:calc(max(12px,env(safe-area-inset-top)) + 56px);font-size:20px;padding:8px 13px}#placar img{height:25px}#placar strong{font-size:25px;min-width:60px}#dica{font-size:17px;padding:12px 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cena" aria-label="Cobrança de pênaltis na Arena do Grêmio em 3D. Mire, segure para dar força e solte para chutar."></canvas>
+<a id="voltar" class="canto" href="./">Ver a Arena</a><button id="som" class="canto" aria-pressed="true">Som ligado</button>
+<div id="placar" hidden><div>GRE<img data-e="gre" alt=""><div class="bolas" id="bg"></div></div><strong id="pt">0 × 0</strong><div><img data-e="fla" alt="">FLA<div class="bolas d" id="bf"></div></div></div>
+<div id="mira"></div><div id="forca"><i></i></div><div id="dica" role="status" hidden></div><div id="grito" role="status" aria-live="assertive"></div>
+<div id="caixa" hidden></div>
+<div id="carga"><img data-e="gre" alt=""><span>Abrindo a Arena</span></div>
+<script src="vendor/three.min.js"></script><script src="vendor/GLTFLoader.js"></script><script src="vendor/meshopt_decoder.js"></script>
+<script src="escudos.js"></script><script src="clima.js"></script><script src="gente.js"></script><script src="gramado.js"></script><script src="efeitos.js"></script><script src="arena.js"></script><script src="fogos.js"></script><script src="festa.js"></script><script src="penalti.js"></script>
+</body>
+</html>

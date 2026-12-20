@@ -73,3 +73,15 @@ nav #clima{position:static;flex:none;margin:14px 0 6px;background:#061020;justif
 [data-layout="1"] #painel p.info{color:#dbe7f4;margin:12px 0 0;font-weight:500}
 @media (max-width:700px),(max-height:560px){[data-layout="1"] #jogo button:not(#j-pausa):not(#j-sair):not(#j-seguir){padding:14px 15px}#menu-j,[data-modo=vista] #menu-j{left:50%;bottom:72px;max-height:60vh;overflow:auto}#rep{top:70px}}
 @media (max-width:700px){#comparar::after{left:0;right:0;top:50%;bottom:auto;width:auto;height:4px;margin:-2px 0 0}.cc{max-width:calc(100% - 92px);padding:9px 13px;top:max(12px,env(safe-area-inset-top))}.cc b{font-size:20px}.cc span{font-size:13px}#cc-a{left:12px}#cc-b{left:12px;top:calc(50% + 12px)}.cb button{padding:14px 13px;font-size:14px}[data-modo=comparar] .marca,[data-modo=comparar] #b-som,[data-modo=comparar] #b-menu{display:none}[data-modo=vista] .info{display:none}}
+
+/* por dentro da Arena */
+#salas{position:fixed;z-index:4;left:var(--meio);bottom:26px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--gre);box-shadow:0 10px 34px #0006}#salas[hidden]{display:none}#salas button{padding:13px 20px;border-radius:99px;color:#fff;font:700 18px/1 var(--cond);white-space:nowrap}#salas button:hover{background:var(--gre2)}#salas [aria-pressed=true]{background:#fff;color:#0a1420}
+#corte{position:fixed;inset:0;z-index:3;background:#04080e;opacity:0;pointer-events:none;transition:opacity .24s}#corte.on{opacity:1}
+[data-modo=interno] .placar,[data-modo=interno] .veu{display:none!important}
+@media (max-width:700px),(max-height:560px){#salas{left:50%;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}#salas button{padding:14px 12px;font-size:16px}[data-layout="1"][data-modo=interno] #andar{display:grid}}
+@media (min-width:701px) and (max-height:940px){[data-layout="1"] nav{padding:92px 0 96px;gap:0}[data-layout="1"] nav button{padding:6px 4px;gap:3px;font-size:12.5px}[data-layout="1"] nav button svg{padding:5px 15px;width:21px;height:21px}}
+
+/* caminho guiado da rampa até a cadeira */
+#guia{position:fixed;z-index:4;left:var(--meio);bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;background:var(--gre);box-shadow:0 10px 34px #0006;color:#fff;font:700 18px/1 var(--cond);white-space:nowrap}#guia[hidden]{display:none}#guia span{padding:0 10px 0 18px;color:#d7ecff}#guia button{padding:13px 18px;border-radius:99px;color:#fff;font:inherit}#guia button:hover{background:var(--gre2)}#guia [aria-pressed=true]{background:#fff;color:#0a1420}
+[data-guia] .placar,[data-guia] #lado,[data-guia] #andar{display:none!important}
+@media (max-width:700px),(max-height:560px){#guia{left:50%;bottom:max(12px,env(safe-area-inset-bottom));font-size:16px}#guia span{display:none}#guia button{padding:14px 16px}}
