@@ -20,7 +20,7 @@ button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text
 #cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #placar{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto auto;align-items:center;gap:0 14px;background:var(--escuro);border-radius:14px;padding:9px 16px;font:800 24px/1 var(--cond)}
 #placar img{height:30px;vertical-align:-8px;margin:0 7px}#placar strong{font-size:29px;min-width:76px;text-align:center}.bolas{display:flex;gap:5px;margin-top:8px;min-height:11px}.bolas i{width:11px;height:11px;border-radius:50%;background:#ffffff26}.bolas .g{background:#2fd06e}.bolas .e{background:#e5402f}.bolas .v{box-shadow:0 0 0 2px #ffd23c}#placar .d{justify-content:flex-end}
-.canto{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));height:46px;min-width:46px;padding:0 16px;border-radius:99px;background:var(--escuro);font:700 17px/46px var(--cond);text-align:center}#voltar{left:max(14px,env(safe-area-inset-left))}#som{right:max(14px,env(safe-area-inset-right))}
+.canto{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));height:46px;min-width:46px;padding:0 16px;border-radius:99px;background:var(--escuro);font:700 17px/46px var(--cond);text-align:center}#voltar{left:max(14px,env(safe-area-inset-left));z-index:7}#som{right:max(14px,env(safe-area-inset-right))}
 #dica{position:fixed;z-index:3;left:50%;bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);background:var(--escuro);border-radius:99px;padding:13px 22px;font:700 19px/1.15 var(--cond);text-align:center;max-width:calc(100vw - 28px)}
 #mira,#anel{position:fixed;z-index:2;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;opacity:0}#mira.on,#anel.on{opacity:1}#mira{background:#ffd23c;box-shadow:0 0 0 3px #0007}#mira.def{background:none;border:5px solid #ffd23c}#anel{border:4px solid #fff;box-shadow:0 0 0 1px #0007,inset 0 0 0 1px #0007}#anel.ok{border-color:#2fe07a}
 #nota{position:fixed;z-index:3;left:50%;bottom:110px;transform:translate(-50%,10px);opacity:0;font:800 26px/1 var(--cond);background:var(--escuro);padding:12px 20px;border-radius:99px;transition:opacity .15s,transform .2s}#nota.on{opacity:1;transform:translate(-50%,0)}#nota.n2{color:#4af090}#nota.n1{color:#ffe07a}#nota.n0{color:#ff9d8f}
@@ -33,11 +33,11 @@ button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text
 </head>
 <body>
 <canvas id="cena" aria-label="Cobrança de pênaltis na Arena do Grêmio em 3D. Segure no canto escolhido e solte quando o anel encostar na bolinha."></canvas>
-<a id="voltar" class="canto" href="./">Ver a Arena</a><button id="som" class="canto" aria-pressed="true">Som ligado</button>
+<a id="voltar" class="canto" href="./" aria-label="Sair dos pênaltis e voltar à Arena">✕ Sair</a><button id="som" class="canto" aria-pressed="true">Som ligado</button>
 <div id="placar" hidden><div>GRE<img data-e="gre" alt=""><div class="bolas" id="bg"></div></div><strong id="pt">0 × 0</strong><div><img data-e="fla" alt="">FLA<div class="bolas d" id="bf"></div></div></div>
 <div id="mira"></div><div id="anel"></div><div id="nota" role="status"></div><div id="dica" role="status" hidden></div><div id="grito" role="status" aria-live="assertive"></div>
 <div id="caixa" hidden></div>
 <div id="carga"><picture><source media="(orientation:portrait)" srcset="img/penalti-alta.webp"><img src="img/penalti-larga.webp" alt="" fetchpriority="high"></picture><img class="esc" src="img/escudo.webp" alt="" width="70" height="83" style="height:84px;width:auto"><span>PÊNALTIS NA ARENA</span><div class="barra"><i></i></div><p class="feito">Feito por <a href="https://www.instagram.com/oronaldox/" target="_blank" rel="noopener">@oronaldox</a></p></div>
-<script src="penalti-69c61331.min.js"></script>
+<script src="penalti-50cc703a.min.js"></script>
 </body>
 </html>
