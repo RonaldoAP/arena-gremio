@@ -2,6 +2,7 @@
 window.CriarGente = function (T, ren, celular, depois) {      // depois: quem chama tira as fotos da torcida quando os efeitos estiverem compilados
   'use strict';
   var D = window.ARENA_GENTE, CL = window.ARENA_CLIMA, ESC = window.ESCUDOS_IMG || {}, by = D.b, i; if (typeof by === 'string') { var bin = atob(by); by = new Uint8Array(bin.length); for (i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); } D.b = null;
+  var RE = window.ARENA_REAL, rb = null; if (RE) { rb = RE.b; if (typeof rb === 'string') { var bn = atob(rb); rb = new Uint8Array(bn.length); for (i = 0; i < bn.length; i++) rb[i] = bn.charCodeAt(i); } RE.b = null; }
   var pecas = {}; D.p.forEach(function (p) { pecas[p.s + p.n + p.l] = p; });
   var C = function (h) { return new T.Color(h).convertSRGBToLinear(); }, V = function (x, y, z) { return new T.Vector3(x, y, z); }, lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -11,6 +12,13 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     var P = new Int16Array(nv * 3), N = new Int8Array(nv * 3), Q = new Uint8Array(nv * 2), B = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = 0, k = 0;
     ps.forEach(function (p) { var o = p.o; P.set(new Int16Array(by.buffer.slice(o, o += p.v * 6)), v * 3); N.set(new Int8Array(by.buffer.slice(o, o += p.v * 3)), v * 3); for (var i = 0; i < p.v; i++) { Q[(v + i) * 2] = by[o + i]; Q[(v + i) * 2 + 1] = p.r; } o += p.v; B.set(by.subarray(o, o += p.v * 4), v * 4); W.set(by.subarray(o, o += p.v * 4), v * 4); var ix = new Uint16Array(by.buffer.slice(o, o + p.i * 2)); for (i = 0; i < p.i; i++) I[k + i] = ix[i] + v; v += p.v; k += p.i; });
     return { position: new T.BufferAttribute(P, 3), normal: new T.BufferAttribute(N, 3, true), q: new T.BufferAttribute(Q, 2), bi: new T.BufferAttribute(B, 4), bw: new T.BufferAttribute(W, 4, true), index: new T.BufferAttribute(I, 1) };
+  }
+  // jogadores realistas (scripts/real.py): corpo MakeHuman com textura, mesmas regiões e ossos, mais o atributo uv
+  function real(a) {
+    var ps = RE.p.filter(function (p) { return p.a === a; }), nv = 0, ni = 0; ps.forEach(function (p) { nv += p.v; ni += p.i; });
+    var P = new Int16Array(nv * 3), N = new Int8Array(nv * 3), Q = new Uint8Array(nv * 2), B = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), U = new Uint16Array(nv * 2), I = new Uint32Array(ni), v = 0, k = 0, i;
+    ps.forEach(function (p) { var o = p.o; P.set(new Int16Array(rb.buffer.slice(o, o += p.v * 6)), v * 3); N.set(new Int8Array(rb.buffer.slice(o, o += p.v * 3)), v * 3); for (i = 0; i < p.v; i++) { Q[(v + i) * 2] = rb[o + i]; Q[(v + i) * 2 + 1] = p.r; } o += p.v; B.set(rb.subarray(o, o += p.v * 4), v * 4); W.set(rb.subarray(o, o += p.v * 4), v * 4); U.set(new Uint16Array(rb.buffer.slice(o, o += p.v * 4)), v * 2); var ix = new Uint16Array(rb.buffer.slice(o, o + p.i * 2)); for (i = 0; i < p.i; i++) I[k + i] = ix[i] + v; v += p.v; k += p.i; });
+    return { position: new T.BufferAttribute(P, 3), normal: new T.BufferAttribute(N, 3, true), q: new T.BufferAttribute(Q, 2), bi: new T.BufferAttribute(B, 4), bw: new T.BufferAttribute(W, 4, true), uv: new T.BufferAttribute(U, 2, true), index: new T.BufferAttribute(I, 1) };
   }
   function geometria(at, inst) { var ge = inst ? new T.InstancedBufferGeometry() : new T.BufferGeometry(); for (var n in at) if (n === 'index') ge.setIndex(at[n]); else ge.setAttribute(n, at[n]); return ge; }
 
@@ -23,22 +31,22 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
   // ---- material
   var GL_OSSO = 'uniform mat4 ossos[15];attribute vec4 bi,bw;mat4 osso(){return ossos[int(bi.x)]*bw.x+ossos[int(bi.y)]*bw.y+ossos[int(bi.z)]*bw.z+ossos[int(bi.w)]*bw.w;}\n';
   var VS = function (inst) {
-    return CL.GLSL + GL_OSSO + 'attribute vec2 q;' + (inst ? 'attribute vec4 ip;attribute vec4 ir;' : '') + 'varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;void main(){vB=position*' + (1 / 8192).toFixed(10) + ';vBN=normal;vQ=vec2(q.x/255.,q.y);vT=0.;mat4 M=osso();vec3 p=(M*vec4(vB,1.)).xyz,n=mat3(M)*normal;' +
+    return CL.GLSL + GL_OSSO + 'attribute vec2 q;uniform float esc;varying vec2 vU;' + (inst ? 'attribute vec4 ip;attribute vec4 ir;' : '') + 'varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;void main(){vec3 r0=position*' + (1 / 8192).toFixed(10) + ';vB=r0/esc;vU=uv;vBN=normal;vQ=vec2(q.x/255.,q.y);vT=0.;mat4 M=osso();vec3 p=(M*vec4(r0,1.)).xyz,n=mat3(M)*normal;' +
       (inst ? 'p*=ir.z;p=vec3(p.x*ir.y+p.z*ir.x,p.y,-p.x*ir.x+p.z*ir.y)+ip.xyz;n=vec3(n.x*ir.y+n.z*ir.x,n.y,-n.x*ir.x+n.z*ir.y);vT=ir.w;' : '') + 'vec4 w=modelMatrix*vec4(p,1.);vP=p;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*w;vP=w.xyz;}';
   };
-  var FS = CL.GLSL + 'uniform vec3 pele,cabelo,c1,c2,c3,calca,meia,meia2,sapato,sola,ace,iris;uniform vec4 tipo;uniform vec4 num;uniform vec3 OM;uniform float boca,barba,fem,neutro,luz,alto7,fora;uniform sampler2D tx,txN;uniform float nome,mov,fase,suor;varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;\n' +
+  var FS = CL.GLSL + 'uniform vec3 pele,cabelo,c1,c2,c3,calca,meia,meia2,sapato,sola,ace,iris;uniform vec4 tipo;uniform vec4 num;uniform vec3 OM;uniform float boca,barba,fem,neutro,luz,alto7,fora;uniform sampler2D tx,txN;uniform float nome,mov,fase,suor,real,luva;uniform sampler2D pel;varying vec2 vU;varying vec3 vB,vN,vP,vBN;varying vec2 vQ;varying float vT;\n' +
     'float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}\n' +
     'float LP;float faixa(float x,float a,float b){float w=LP*.7+.0002;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}\n' +
     'vec4 selo(vec2 u,vec2 c){if(u.x<.03||u.y<.03||u.x>.97||u.y>.97)return vec4(0.);return texture2D(tx,vec2((c.x+u.x)/11.,(c.y+u.y)/2.));}\n' +
-    'void main(){vec3 B=vB,n=normalize(vN),ol=normalize(cameraPosition-vP);float lado=abs(B.x),R=vQ.y,ao=vQ.x,esp=.04,bri=14.,sss=0.,emi=0.;LP=length(fwidth(B));vec3 a=pele;float d7=length(cameraPosition-vP),fino=1.-smoothstep(5.,14.,d7);\n' +
-    'if(R<.5){sss=1.;esp=.07+.16*suor*(.4+.6*ru(B.xy*70.));bri=18.+22.*suor;a*=.96+.08*ru(B.xy*30.);if(B.y>1.5){float f=smoothstep(.02,.06,B.z);' +
+    'void main(){vec3 B=vB,n=normalize(vN),ol=normalize(cameraPosition-vP);if(real>.5&&!gl_FrontFacing)n=-n;float lado=abs(B.x),R=vQ.y,ao=vQ.x,esp=.04,bri=14.,sss=0.,emi=0.;LP=length(fwidth(B));vec3 a=pele;float d7=length(cameraPosition-vP),fino=1.-smoothstep(5.,14.,d7);\n' +
+    'if(R<.5){if(real>.5){vec4 tp=texture2D(pel,vU);a=pow(tp.rgb,vec3(2.2));sss=1.;esp=.05+.16*suor;bri=20.+20.*suor;if(luva>0.&&lado>OM.x+.15&&dot(vec2(lado,B.y)-OM.xy,vec2(.6428,-.7660))>luva){a=mix(c2,vec3(.85),.12+.10*step(.5,fract(B.y*22.)));sss=0.;esp=.05;bri=12.;}}else{sss=1.;esp=.07+.16*suor*(.4+.6*ru(B.xy*70.));bri=18.+22.*suor;a*=.96+.08*ru(B.xy*30.);if(B.y>1.5){float f=smoothstep(.02,.06,B.z);' +
     'vec2 ch=vec2((lado-.050)/.026,(B.y-1.625)/.022);a=mix(a,a*vec3(1.10,.78,.72),.50*f*exp(-dot(ch,ch)));vec2 nr=vec2(B.x/.018,(B.y-1.632)/.016);a=mix(a,a*vec3(1.08,.82,.77),.40*f*exp(-dot(nr,nr)));' +
     'vec2 or=vec2((lado-.1)/.016,(B.y-1.65)/.034);a=mix(a,a*vec3(1.06,.78,.72),.5*exp(-dot(or,or))*(1.-f));' +
     'float my=1.5905+5.*B.x*B.x,l1=length(vec2(B.x/.0270,(B.y-my)/.0125)),fr=step(.075,B.z);vec3 lb=mix(pele*vec3(.86,.55,.52),vec3(.62,.10,.10),fem*.45);a=mix(a,lb,fr*(1.-smoothstep(.80,1.02,l1))*(.65+.25*fem));' +
     'float ln=1.-smoothstep(.0009,.0022,abs(B.y-my+.0004));a=mix(a,pele*vec3(.22,.10,.09),fr*ln*(1.-smoothstep(.024,.031,lado))*(1.-boca));' +
     'float ab=length(vec2(B.x/.0215,(B.y-my+.0035)/.0135));float dn=step(my+.0015,B.y)*step(lado,.0165);vec3 bc=mix(vec3(.16,.025,.03),vec3(.90,.88,.83),dn);bc=mix(bc,vec3(.62,.19,.19),(1.-smoothstep(.5,.8,length(vec2(B.x/.015,(B.y-my+.0125)/.006)))));a=mix(a,bc,fr*boca*(1.-smoothstep(.88,1.,ab)));' +
     'float bz=(1.-smoothstep(1.606,1.640,B.y-.30*max(0.,.05-B.z)))*smoothstep(-.03,.0,B.z)*smoothstep(1.53,1.552,B.y)*smoothstep(1.,1.25,l1);a=mix(a,mix(a,cabelo,.62),bz*barba*(.75+.25*h1(floor(B.xy*900.))*fino));' +
-    'float ol1=length(vec2((lado-.035)/.0245,(B.y-1.661)/.0185));a=mix(a,a*vec3(.72,.58,.56),f*(1.-smoothstep(.80,1.2,ol1))*.35);float ci=smoothstep(.58,.66,ol1)*(1.-smoothstep(.76,.84,ol1))*smoothstep(1.664,1.670,B.y);a=mix(a,cabelo*.25,f*ci*(.35+.6*fem));}}\n' +
+    'float ol1=length(vec2((lado-.035)/.0245,(B.y-1.661)/.0185));a=mix(a,a*vec3(.72,.58,.56),f*(1.-smoothstep(.80,1.2,ol1))*.35);float ci=smoothstep(.58,.66,ol1)*(1.-smoothstep(.76,.84,ol1))*smoothstep(1.664,1.670,B.y);a=mix(a,cabelo*.25,f*ci*(.35+.6*fem));}}}\n' +
     'else if(R<1.5){float t=dot(vec2(lado,B.y)-OM.xy,vec2(.6428,-.7660)),mg=smoothstep(.012,.016,lado-OM.x-.012+max(0.,1.36-B.y)*-.2)*step(-.03,t);mg=max(mg,smoothstep(OM.x-.030,OM.x-.029,lado));esp=.025;a=c1;float P=tipo.x;' +
     'if(P<1.5){float s=fract((B.x+.029)/.124)*.124;vec3 k=c1;k=mix(k,c2,faixa(s,.050,.062));k=mix(k,c3,faixa(s,.0575,.1165));k=mix(k,c2,faixa(s,.1165,.1245));k=mix(k,c2,faixa(s,-.01,.0005));a=mix(k,c1,mg);a=mix(a,c3,mg*faixa(t,tipo.y-.030,tipo.y-.012));}' +
     'else if(P<2.5){float s=fract((B.y-.02)/.118)*.118;vec3 k=mix(c1,c3,faixa(s,.059,.119));float s2=fract((t+.01)/.082)*.082;a=mix(k,mix(c1,c3,faixa(s2,.041,.083)),mg);}' +
@@ -51,8 +59,11 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     'else if(R<2.5){a=calca;{float w3=B.y*52.+B.x*30.*sin(fase+1.)+sin(B.z*26.+fase)*1.4;n=normalize(n+vec3(0.,cos(w3)*.22*(.35+mov)*fino,0.));}esp=.03;if(tipo.z>.5){a*=.95+.10*ru(vec2(B.x*300.+B.z*300.,B.y*90.));a*=1.+.28*smoothstep(.10,.0,abs(B.y-.66))*step(.02,B.z);float cs=abs(B.z+.004);a=mix(a,a*.55,(1.-smoothstep(.0012,.0028,cs))*step(.14,lado)*fino);a=mix(a,a*.6,faixa(B.y,.945,.952));}else{float cs=abs(B.z);a=mix(a,c1,(1.-smoothstep(.010,.013,cs))*step(.13,lado));a=mix(a,c1,faixa(B.y,.61,.625));}}\n' +
     'else if(R<3.5){a=mix(meia,meia2,max(faixa(B.y,.405,.420),faixa(B.y,.380,.392)));a*=.90+.16*sin(B.y*900.)*fino*.5;}\n' +
     'else if(R<4.5){esp=.16;bri=40.;a=sapato;a=mix(a,sola,step(B.y,.024));a=mix(a,sola,faixa(B.z+B.y*.55,.052,.062)*step(.03,B.y)*step(B.y,.10)*.85);a=mix(a,sola,faixa(B.z+B.y*.55,.074,.083)*step(.03,B.y)*.85);a=mix(a,sapato*.55,step(.108,B.y));}\n' +
+    'else if(R<5.5&&real>.5){vec4 th=texture2D(pel,vU);if(th.a<.5)discard;float lu=dot(pow(th.rgb,vec3(2.2)),vec3(.3,.59,.11));a=cabelo*(.35+lu*5.);esp=.0;vec3 h=normalize(ol+normalize(vec3(.2,1.,.25)));emi=pow(max(0.,dot(n,h)),20.)*.10;}\n' +
     'else if(R<5.5){float an=atan(B.x,B.z+.02);float m=ru(vec2(an*46.+sin(B.y*40.)*1.2,B.y*22.))*.6+ru(vec2(an*120.,B.y*30.))*.4*fino+.2*(1.-fino);a=cabelo*(.62+.75*m);esp=.0;vec3 h=normalize(ol+normalize(vec3(.2,1.,.25)));float s=dot(normalize(n+vec3(0.,(m-.5)*.35,0.)),h);emi=pow(max(0.,s),26.)*.22;}\n' +
+    'else if(R<6.5&&real>.5){a=pow(texture2D(pel,vU).rgb,vec3(2.2));float lo=dot(a,vec3(.3,.59,.11));a=mix(vec3(lo),a,.5+.5*smoothstep(.35,.15,lo))*1.2;esp=.45;bri=90.;ao=max(ao,.7);}\n' +
     'else if(R<6.5){vec3 c=vec3(sign(B.x)*.035,1.660,.080),u=normalize(B-c);float r=length(u.xy-vec2(-sign(B.x)*.03,.02));a=vec3(.86,.85,.82);a=mix(a,iris,1.-smoothstep(.50,.54,r));a=mix(a,iris*.35,smoothstep(.42,.47,r)*(1.-smoothstep(.52,.55,r)));a=mix(a,vec3(.008),1.-smoothstep(.24,.28,r));a*=mix(.45,1.,smoothstep(.62,.18,u.y));float g=1.-smoothstep(.07,.11,length(u.xy-vec2(.16,.22)));emi=g*.9;esp=.12;bri=60.;ao=max(ao,.75);}\n' +
+    'else if(R<7.5&&real>.5){vec4 tb=texture2D(pel,vU);if(tb.a<.45)discard;a=pow(tb.rgb,vec3(2.2))*.7;ao=1.;}\n' +
     'else if(R<7.5){a=cabelo*.8;ao=1.;}\n' +
     'else{a=ace;if(B.y<1.56){float k=B.y<1.40?B.y:1.4+atan(B.x,B.z)*.075;float s=fract(k/.135)*.135;a=mix(c1,c2,faixa(s,.045,.055));a=mix(a,c3,faixa(s,.055,.100));a=mix(a,c2,faixa(s,.100,.110));a*=.88+.2*step(.5,fract(B.x*150.+B.y*20.))*fino+.1*(1.-fino);a=mix(a,c2,step(B.y,1.135)*step(.5,fract(B.x*90.)));}else{a=mix(a,ace*.55,step(abs(fract(atan(B.x,B.z)/1.0472)-.5),.012)*step(1.735,B.y)*fino);a=mix(a,c2,step(length(vec2(B.x/.021,(B.y-1.762)/.016)),1.)*step(.05,B.z));}}\n' +
     // luz: refletores em volta do estádio à noite, sol e céu de dia
@@ -62,16 +73,17 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     'float so=max(fora,solNaBoca(vP-vec3(0.,alto7,0.))),ns=max(0.,(dot(n,solD)+wr*.6)/(1.+wr*.6));vec3 Ld=(ambC*mix(.48,.92,n.y*.5+.5))*ao+solC*ns*1.15*so*mix(ao,1.,.6)+vec3(.22)*acesa*(1.-so)*ao;L=mix(L,Ld,dia*(1.-neutro));' +
     'L+=sss*vec3(.10,.025,.012)*(1.-ao)*1.2+sss*vec3(.09,.02,.01)*pow(1.-abs(dot(n,ol)),2.);vec3 c=a*L;vec3 kk=mix(k1,solD,dia*(1.-neutro));float sp=pow(max(0.,dot(n,normalize(kk+ol))),bri)*esp;c+=sp*ao+emi*mix(a+.12,vec3(1.),step(5.5,R))*ao;float bo=pow(1.-max(0.,dot(n,ol)),3.5);c+=bo*.10*(a+.15)*ao*(.4+.6*max(0.,n.y+.4));' +
     'c*=luz;c=c*(1.+c*.12)/(1.+c*.32);c=pow(max(c,0.),vec3(.4545));gl_FragColor=vec4(c*1.06,1.);}';
-  var id = []; for (i = 0; i < 15; i++) id.push(new T.Matrix4());
+  var id = []; for (i = 0; i < 15; i++) id.push(new T.Matrix4()); var branco = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branco.needsUpdate = true;
   function material(r, inst) {
-    var u = { ossos: { value: r.ossos || id }, tx: { value: tx }, txN: { value: txN }, nome: { value: r.nome === undefined ? -1 : r.nome }, mov: { value: 0 }, fase: { value: 0 }, suor: { value: 0 }, fora: { value: r.fora || 0 }, neutro: { value: 0 }, luz: r.luz || { value: 1 }, alto7: { value: r.alto || 0 }, boca: { value: r.boca || 0 }, barba: { value: r.barba || 0 }, fem: { value: r.s === 'f' ? 1 : 0 }, OM: { value: V.apply(null, D.j[r.s][0]) },
+    var u = { ossos: { value: r.ossos || id }, tx: { value: tx }, txN: { value: txN }, nome: { value: r.nome === undefined ? -1 : r.nome }, mov: { value: 0 }, fase: { value: 0 }, suor: { value: 0 }, fora: { value: r.fora || 0 }, neutro: { value: 0 }, luz: r.luz || { value: 1 }, alto7: { value: r.alto || 0 }, boca: { value: r.boca || 0 }, barba: { value: r.barba || 0 }, fem: { value: r.s === 'f' ? 1 : 0 }, OM: { value: V.apply(null, D.j[r.s][0]).divideScalar(r.escala || 1) }, real: { value: r.pel ? 1 : 0 }, luva: { value: r.luva || 0 }, esc: { value: r.escala || 1 }, pel: { value: r.pel || branco },
       tipo: { value: new T.Vector4(r.padrao, r.manga || (r.s === 'f' ? .125 : .165), r.jeans ? 1 : 0, r.gola || 0) }, num: { value: new T.Vector4(r.num === undefined ? -1 : r.num, r.esc === undefined || !(r.esc ? ESC.fla : ESC.gre) ? -1 : r.esc, 0, 0) } };
     var K = { pele: '#d9a179', cabelo: '#17100d', c1: '#1184d6', c2: '#f4f7fa', c3: '#0b0f15', calca: '#22324e', meia: '#f4f7fa', meia2: '#0b0f15', sapato: '#f2f4f6', sola: '#e9ecef', ace: '#1184d6', iris: '#3b2212' }; for (var k in K) u[k] = { value: C(r[k] || K[k]) };
-    return new T.ShaderMaterial({ uniforms: CL.uni(u), vertexShader: VS(inst), fragmentShader: FS });
+    return new T.ShaderMaterial({ uniforms: CL.uni(u), vertexShader: VS(inst), fragmentShader: FS, side: r.pel ? T.DoubleSide : T.FrontSide });
   }
 
   // ---- pose: ângulos -> 15 matrizes. Frente +z; braço e coxa negativos vão para a frente
   var J = {}; ['h', 'f'].forEach(function (s) { var j = D.j[s], hx = j[3]; J[s] = { q: V(0, .93, 0), t: V(0, 1.02, 0), c: V(0, 1.525, -.012), x: V(hx, .90, 0), jo: V(hx + .004, .495, .004), p: V(hx + .006, .085, -.012), o: V.apply(null, j[0]), e: V.apply(null, j[1]), u: V.apply(null, j[2]) }; });
+  if (RE) Object.keys(RE.j).forEach(function (a) { var q = RE.j[a], L = {}; for (var k in q) L[k] = V.apply(null, q[k]); J[a] = L; D.j[a] = [q.o, q.e, q.u, q.x[0]]; });
   var E = new T.Euler(), R1 = new T.Matrix4(), R2 = new T.Matrix4(), T1 = new T.Matrix4(), T2 = new T.Matrix4();
   function gira(o, pai, j, sx, rot) { T1.makeTranslation(sx * j.x, j.y, j.z); T2.makeTranslation(-sx * j.x, -j.y, -j.z); o.copy(pai).multiply(T1).multiply(rot).multiply(T2); return o; }
   function eul(x, y, z, o) { return R1.makeRotationFromEuler(E.set(x || 0, y || 0, z || 0, o || 'YXZ')); }
@@ -156,5 +168,5 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     };
     return m;
   }
-  return { fotografa: fotografa, U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
+  return { real: RE ? function (a) { var j = RE.j[a]; if (!j) return null; var e = j.o[1] / 1.425; return { at: real(a), esc: e, pulso: Math.hypot(j.u[0] - j.o[0], j.u[1] - j.o[1]) / e }; } : null, fotografa: fotografa, U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
 };

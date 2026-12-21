@@ -9,6 +9,7 @@
   function i16(u, o, n, st) { var a = new Uint16Array(n); for (var i = 0; i < n; i++) { var v = u[o + i] | u[o + n + i] << 8; v = (v >>> 1) ^ -(v & 1); a[i] = v + (i >= st ? a[i - st] : 0); } return new Uint8Array(a.buffer); }
   function b8(u, o, n, st, d) { var a = new Uint8Array(n), k = o; for (var s = 0; s < st; s++) for (var i = s; i < n; i += st) a[i] = u[k++] + (d && i >= st ? a[i - st] : 0); return a; }
   var ABRE = {
+    real: function (j, u) { window.ARENA_REAL = { p: j.p, j: j.j, b: u.slice() }; },
     bairro: function (j, u) { window.RPX_BAIRRO = i16(u, 0, j.n, 2); },
     mov: function (j, u) { var o = 0; for (var k in j.m) { var c = j.m[k], q = c.n * 60, p = c.n * 3; c.q = i16(u, o, q, 60); o += q * 2; c.p = i16(u, o, p, 3); o += p * 2; } window.GENTE_MOV = j.m; },
     glb: function (j, u) { (window.ARENA_GLB = window.ARENA_GLB || {})[j.k] = u.slice(); Object.assign(window, j.g); },

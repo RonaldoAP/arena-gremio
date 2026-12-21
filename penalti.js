@@ -11,9 +11,12 @@
 
   // ---- atores
   var sombraM, W = new T.Matrix4(), p3 = V(0, 0, 0), um = V(1, 1, 1), QY = new T.Quaternion(), EY = V(0, 1, 0);
-  function ator(r, cab) { var M = GE.ossos(), m = new T.Mesh(GE.geometria(GE.montar('h', ['cabeca', 'olho', 'sobr', 'bracos', 'camisa', 'pernas', 'calcao', 'meias', 'pes', cab].concat(r.bb ? ['barba'] : []), 0)), GE.material(Object.assign({ s: 'h', alto: 7, luz: AR.uniformes.luz, ossos: M }, r))); m.frustumCulled = false; g.add(m); var s = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraM); s.renderOrder = -6; g.add(s); return { m: m, M: M, s: s, p: MV.nova(), boca: 0, ver: function (v) { m.visible = s.visible = v; } }; }
+  // id: jogador realista de modelos/real.js (scripts/real.py), quando existe; senão a figura esculpida de gente.js
+  function ator(r, cab, id) { var M = GE.ossos(), re = GE.real && GE.real(id), sx = re ? id : 'h', ge = re ? re.at : GE.montar('h', ['cabeca', 'olho', 'sobr', 'bracos', 'camisa', 'pernas', 'calcao', 'meias', 'pes', cab].concat(r.bb ? ['barba'] : []), 0);
+    if (re) { var tx = new T.TextureLoader().load('modelos/real-' + id + (celular ? '-m' : '') + '.webp'); tx.anisotropy = 4; r = Object.assign({}, r, { pel: tx, escala: re.esc, luva: /^gol/.test(id) ? re.pulso - .02 : 0, manga: /^gol/.test(id) ? re.pulso - .05 : r.manga }); }
+    var m = new T.Mesh(GE.geometria(ge), GE.material(Object.assign({ s: sx, alto: 7, luz: AR.uniformes.luz, ossos: M }, r))); m.frustumCulled = false; g.add(m); var s = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), sombraM); s.renderOrder = -6; g.add(s); return { m: m, M: M, s: s, sx: sx, p: MV.nova(), boca: 0, ver: function (v) { m.visible = s.visible = v; } }; }
   function mundo(x, z, yaw) { return W.compose(p3.set(x, .018, z), QY.setFromAxisAngle(EY, yaw), um); }
-  function sombra(a, larg) { MV.ponto(a.M, 'h', 0, p3); a.s.position.set(p3.x, .026, p3.z); a.s.scale.set(larg || 1.1, 1, larg || 1.1); }
+  function sombra(a, larg) { MV.ponto(a.M, a.sx, 0, p3); a.s.position.set(p3.x, .026, p3.z); a.s.scale.set(larg || 1.1, 1, larg || 1.1); }
   var P = null;
   var A1, A2, A3, rel = 0;
 
@@ -23,12 +26,12 @@
     var n = CHU[c ? c.clipe : 0], C = MV.C[n], yA = Math.atan2(G - PX, c && c.alvo ? c.alvo.z : 0), yaw = Math.PI / 2 + (yA - Math.PI / 2) * (.25 + .75 * sv((t + .34) / .24)), p = a.p, fim = c && c.r, tt = t - .85, vx = 0; a.boca = 0;
     MV.pega(A1, n, C.c + t); if (t < -ANTES + .42) { /* espera: de frente para o gol, ereto, pernas afastadas e braços soltos */ MV.pega(A3, n, C.c - ANTES); MV.junta(A2, P.firme, P.neutro, .06 + .06 * Math.sin(rel * 1.9)); MV.olha(A2, .05 * Math.sin(rel * .7)); A2.x = A3.x; A2.z = A3.z; MV.junta(p, A2, A1, t < -ANTES ? 0 : sv((t + ANTES) / .42)); } else MV.junta(p, A1, A1, 0);
     p.x *= 1 - .62 * (1 - sv((t + ANTES) / .85));      // sai quase atrás da bola e abre a corrida aos poucos
-    if (!fim || tt <= 0) { a.fase = 0; a.v = 0; a.px = undefined; MV.aplica(a.M, 'h', p, mundo(PX, 0, yaw)); sombra(a); return; }
+    if (!fim || tt <= 0) { a.fase = 0; a.v = 0; a.px = undefined; MV.aplica(a.M, a.sx, p, mundo(PX, 0, yaw)); sombra(a); return; }
     // reação: corre para o abraço ou lamenta
-    var k = sv(tt / .55); if (a.px === undefined) { MV.ponto(a.M, 'h', 0, p3); a.px = p3.x; a.pz = p3.z; a.yaw = yaw; a.ult = t; } var dt = Math.min(.05, Math.max(0, t - a.ult)); a.ult = t;
+    var k = sv(tt / .55); if (a.px === undefined) { MV.ponto(a.M, a.sx, 0, p3); a.px = p3.x; a.pz = p3.z; a.yaw = yaw; a.ult = t; } var dt = Math.min(.05, Math.max(0, t - a.ult)); a.ult = t;
     if (fim === 'gol') { a.v += (4.3 - a.v) * Math.min(1, dt * 2.6); var al = (a.lado || 1) * 2.25 + Math.PI / 2; a.yaw += Math.atan2(Math.sin(al - a.yaw), Math.cos(al - a.yaw)) * Math.min(1, dt * 3.2); a.px += Math.sin(a.yaw) * a.v * dt; a.pz += Math.cos(a.yaw) * a.v * dt; a.fase += a.v * dt / MV.passada(a.v); MV.locomove(A2, a.fase, Math.max(1, a.v)); MV.junta(A2, A2, tt > 1.5 ? P.viva : P.abre, .88 * sv((tt - .25) / .5), MV.BRACOS); a.boca = 1; }
     else { MV.pega(A2, 'triste', tt * 1.2, true); A2.x *= .3; A2.z *= .3; MV.junta(A2, A2, P.cabeca, .9 * sv((tt - .1) / .4) * (1 - sv((tt - 2.2) / .6)), MV.TRONCO); }
-    p.x = p.z = 0; MV.junta(p, p, A2, k); MV.aplica(a.M, 'h', p, mundo(a.px, a.pz, a.yaw)); sombra(a);
+    p.x = p.z = 0; MV.junta(p, p, A2, k); MV.aplica(a.M, a.sx, p, mundo(a.px, a.pz, a.yaw)); sombra(a);
   }
 
   // ---- goleiro. Espaço próprio: +x = esquerda dele = +z do campo; +z = para a frente
@@ -37,36 +40,36 @@
   // manda saltar: alvo (z, y) e daqui a quanto tempo a bola chega
   function salta(a, z, y, em) {
     var q = a.g, dz = z - q.z, lado = dz < 0 ? -1 : 1, meio = Math.abs(dz) < .62, s = q.s = { z: z, y: y, lado: lado, meio: meio, t: 0, carga: lim(em * .34, .06, .15), em: Math.max(.16, em), no: false, pousou: 0 };
-    if (!meio) { tM = tM || GE.ossos(); var v = MV.nova(); if (lado < 0) MV.espelha(v, P.voo); else MV.junta(v, P.voo, P.voo, 0); MV.aplica(tM, 'h', v, null, 1); MV.ponto(tM, 'h', 13, H0); MV.ponto(tM, 'h', 14, H1); s.hx = (H0.x + H1.x) / 2 * 1.04; s.hy = (H0.y + H1.y) / 2 - 1; }
+    if (!meio) { tM = tM || GE.ossos(); var v = MV.nova(); if (lado < 0) MV.espelha(v, P.voo); else MV.junta(v, P.voo, P.voo, 0); MV.aplica(tM, a.sx, v, null, 1); MV.ponto(tM, a.sx, 13, H0); MV.ponto(tM, a.sx, 14, H1); s.hx = (H0.x + H1.x) / 2 * 1.04; s.hy = (H0.y + H1.y) / 2 - 1; }
     else s.tipo = y < .62 ? 'joelho' : y > 1.72 ? 'cima' : 'peito';
   }
   function goleiro(a, dt, bola_, c) {
     var q = a.g, s = q.s, p = a.p, alt, fim = c && c.r, com = fim && fim !== 'gol'; a.boca = 0;
     var perto_ = c && !c.r ? sv((tf + .75) / .5) : 0, b = .5 + .5 * Math.sin(rel * 6.4), pulo_ = 0; MV.junta(A1, P.base, P.alto, (b * .8) * (1 - perto_ * .8)); if (perto_ < 1) MV.junta(A1, P.guarda, A1, perto_);
-    if (!s) { q.z += (q.hz - q.z) * Math.min(1, dt * 5); MV.junta(p, A1, A1, 0); p.x = Math.sin(rel * 3.2) * .09 * (1 - perto_ * .6); p.z = 0; p.h = pulo_; MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2)); sombra(a); return capsulas(a, dt); }
+    if (!s) { q.z += (q.hz - q.z) * Math.min(1, dt * 5); MV.junta(p, A1, A1, 0); p.x = Math.sin(rel * 3.2) * .09 * (1 - perto_ * .6); p.z = 0; p.h = pulo_; MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2)); sombra(a); return capsulas(a, dt); }
     s.t += dt; var u = s.t, k1 = sv(u / s.carga), e = function (n) { return s.lado < 0 ? MV.espelha(A3, P[n]) : P[n]; };
-    if (s.meio) { var kk = sv(u / Math.max(.12, s.em * .75)), volta = sv((u - s.em - .9) / .5); MV.junta(p, A1, P[s.tipo], kk * (1 - volta)); p.x = (s.z - q.z) * kk; p.z = 0; MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2)); if (s.tipo === 'cima') { var ya = Math.max(0, s.y - 2.12) * 1.0 + .10, f = lim((u - s.em * .25) / (s.em * 1.5), 0, 1); MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2), p.alt + 4 * ya * f * (1 - f)); } }
+    if (s.meio) { var kk = sv(u / Math.max(.12, s.em * .75)), volta = sv((u - s.em - .9) / .5); MV.junta(p, A1, P[s.tipo], kk * (1 - volta)); p.x = (s.z - q.z) * kk; p.z = 0; MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2)); if (s.tipo === 'cima') { var ya = Math.max(0, s.y - 2.12) * 1.0 + .10, f = lim((u - s.em * .25) / (s.em * 1.5), 0, 1); MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2), p.alt + 4 * ya * f * (1 - f)); } }
     else {
-      if (u < s.carga) { MV.junta(p, A1, e('carga'), k1); p.x = .16 * s.lado * k1; p.z = 0; MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2)); q.alt = p.alt; q.x = p.x; }
+      if (u < s.carga) { MV.junta(p, A1, e('carga'), k1); p.x = .16 * s.lado * k1; p.z = 0; MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2)); q.alt = p.alt; q.x = p.x; }
       else {
         if (!s.no) { s.no = true; var tv = Math.max(.10, s.em - s.carga), nx = (s.z - q.z) - s.hx - q.x, ny = Math.max(.20, s.y - s.hy) - q.alt; q.vz = lim(nx / tv, -5.4, 5.4); if (Math.sign(q.vz) !== s.lado) q.vz = s.lado * .6; q.va = lim(ny / tv + 4.9 * tv, -2.2, 3.5); s.p0 = MV.nova(); MV.junta(s.p0, p, p, 0); }
         var w = u - s.carga, kv; if (!s.pousou) { q.va -= 9.81 * dt; q.alt += q.va * dt; if (u > s.em) q.vz *= Math.exp(-dt * 2.6); q.x += q.vz * dt; if (Math.abs(q.z + q.x) > 2.15) { q.vz *= Math.exp(-dt * 30); } if (q.alt < .235 && q.va < 0) { q.alt = .235; s.pousou = u; s.baque = Math.min(1, -q.va / 3.5); } } else { q.vz *= Math.exp(-dt * 5.5); q.x += q.vz * dt; q.alt = .235 - .05 * sv((u - s.pousou) / .2) + .05 * s.baque * Math.sin(Math.min(1, (u - s.pousou) / .22) * Math.PI); }
         if (w < .10) MV.junta(p, s.p0, e('impulso'), sv(w / .10)); else { MV.junta(p, P.base, e('impulso'), 1); kv = sv((w - .10) / Math.max(.10, s.em - s.carga - .06)); MV.junta(p, p, e('voo'), kv); } if (s.pousou) MV.junta(p, p, e('chao'), sv((u - s.pousou) / .30));
-        var lev = s.pousou ? sv((u - s.pousou - (com ? .75 : 2.6)) / .75) : 0; p.x = q.x; p.z = 0; alt = q.alt; if (lev > 0) { MV.junta(A2, P.joelho, com ? P.viva : P.alto, sv((lev - .35) / .65)); A2.x = q.x; MV.junta(p, p, A2, sv(lev / .45)); p.x = q.x; if (lev > .42) alt = undefined; else { MV.aplica(a.M, 'h', A2, null); alt = q.alt + (A2.alt - q.alt) * sv(lev / .42); } if (com && lev > .7) a.boca = 1; }
-        p.alt = alt === undefined ? .9 : alt; if (lev === 0) maos(a, p, s, bola_, u); MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2), alt); sombra(a, 1.5); return capsulas(a, dt);
+        var lev = s.pousou ? sv((u - s.pousou - (com ? .75 : 2.6)) / .75) : 0; p.x = q.x; p.z = 0; alt = q.alt; if (lev > 0) { MV.junta(A2, P.joelho, com ? P.viva : P.alto, sv((lev - .35) / .65)); A2.x = q.x; MV.junta(p, p, A2, sv(lev / .45)); p.x = q.x; if (lev > .42) alt = undefined; else { MV.aplica(a.M, a.sx, A2, null); alt = q.alt + (A2.alt - q.alt) * sv(lev / .42); } if (com && lev > .7) a.boca = 1; }
+        p.alt = alt === undefined ? .9 : alt; if (lev === 0) maos(a, p, s, bola_, u); MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2), alt); sombra(a, 1.5); return capsulas(a, dt);
       }
     }
-    if (s.meio) { p.alt = p.alt || .8; maos(a, p, s, bola_, u); MV.aplica(a.M, 'h', p, mundo(GX, q.z, -Math.PI / 2), p.alt); }
+    if (s.meio) { p.alt = p.alt || .8; maos(a, p, s, bola_, u); MV.aplica(a.M, a.sx, p, mundo(GX, q.z, -Math.PI / 2), p.alt); }
     sombra(a, 1.3); return capsulas(a, dt);
   }
   // as mãos procuram a bola nos últimos instantes
-  var alvoM = V(0, 0, 0); function maos(a, p, s, b, u) { var f = sv((u - s.em + .26) / .16) * (1 - sv((u - s.em - .10) / .25)); if (b && b.preso) f = 1; if (f <= 0) return; var bz, by, bx; if (b && b.t > 0 && b.x > G - 3.5 && b.x < G + .2) { bz = b.z; by = b.y; bx = b.x; } else { bz = s.z; by = s.y; bx = GX - .25; } for (var k = 0; k < 2; k++) { alvoM.set(bz - a.g.z + (k ? .07 : -.07) * (s.meio ? 1 : .3), by + (s.meio ? 0 : (k ? -.05 : .05)), Math.max(.05, GX - bx)); MV.alcanca(p, 'h', k, alvoM, f * .92); } }
+  var alvoM = V(0, 0, 0); function maos(a, p, s, b, u) { var f = sv((u - s.em + .26) / .16) * (1 - sv((u - s.em - .10) / .25)); if (b && b.preso) f = 1; if (f <= 0) return; var bz, by, bx; if (b && b.t > 0 && b.x > G - 3.5 && b.x < G + .2) { bz = b.z; by = b.y; bx = b.x; } else { bz = s.z; by = s.y; bx = GX - .25; } for (var k = 0; k < 2; k++) { alvoM.set(bz - a.g.z + (k ? .07 : -.07) * (s.meio ? 1 : .3), by + (s.meio ? 0 : (k ? -.05 : .05)), Math.max(.05, GX - bx)); MV.alcanca(p, a.sx, k, alvoM, f * .92); } }
   // cápsulas do corpo para a física, com a velocidade de cada parte
   var SEG = [[9, 13, .07, .18, 0, 11], [10, 14, .07, .18, 0, 12], [0, 2, .185, .14, 0], [3, 5, .095, .22, 0], [4, 6, .095, .22, 0], [5, 7, .072, .28, 0], [6, 8, .072, .28, 0]], cA = V(0, 0, 0), cB = V(0, 0, 0);
   function capsulas(a, dt) {
     var L = [], an = a.cap, i; function poe(x, y, r, e, mao) { var c = { ax: x.x, ay: x.y, az: x.z, bx: y.x, by: y.y, bz: y.z, r: r, e: e, mao: mao, vx: 0, vy: 0, vz: 0 }, o = an && an[L.length]; if (o && dt > 1e-4) { c.vx = lim((c.ax + c.bx - o.ax - o.bx) / 2 / dt, -12, 12); c.vy = lim((c.ay + c.by - o.ay - o.by) / 2 / dt, -12, 12); c.vz = lim((c.az + c.bz - o.az - o.bz) / 2 / dt, -12, 12); } L.push(c); }
-    for (i = 0; i < 2; i++) { MV.ponto(a.M, 'h', 13 + i, cA); var j = MV.J.h[13 + i], cot = MV.J.h[11 + i]; MV.ponto(a.M, 'h', 13 + i, cB, (j.x - cot.x) * .42, (j.y - cot.y) * .42, (j.z - cot.z) * .42); poe(cA, cB, .085, .20, true); }
-    SEG.forEach(function (s) { if (s[5]) { MV.ponto(a.M, 'h', s[0], cA); MV.ponto(a.M, 'h', s[5], cB); poe(cA, cB, .075, s[3]); MV.ponto(a.M, 'h', s[5], cA); MV.ponto(a.M, 'h', s[1], cB); poe(cA, cB, s[2], s[3]); } else { MV.ponto(a.M, 'h', s[0], cA); MV.ponto(a.M, 'h', s[1], cB); poe(cA, cB, s[2], s[3]); } }); MV.ponto(a.M, 'h', 2, cA, 0, .13, .01); poe(cA, cA, .125, .3); for (i = 7; i < 9; i++) { MV.ponto(a.M, 'h', i, cA); MV.ponto(a.M, 'h', i, cB, 0, -.04, .15); poe(cA, cB, .055, .3); }
+    for (i = 0; i < 2; i++) { MV.ponto(a.M, a.sx, 13 + i, cA); var j = MV.J[a.sx][13 + i], cot = MV.J[a.sx][11 + i]; MV.ponto(a.M, a.sx, 13 + i, cB, (j.x - cot.x) * .42, (j.y - cot.y) * .42, (j.z - cot.z) * .42); poe(cA, cB, .085, .20, true); }
+    SEG.forEach(function (s) { if (s[5]) { MV.ponto(a.M, a.sx, s[0], cA); MV.ponto(a.M, a.sx, s[5], cB); poe(cA, cB, .075, s[3]); MV.ponto(a.M, a.sx, s[5], cA); MV.ponto(a.M, a.sx, s[1], cB); poe(cA, cB, s[2], s[3]); } else { MV.ponto(a.M, a.sx, s[0], cA); MV.ponto(a.M, a.sx, s[1], cB); poe(cA, cB, s[2], s[3]); } }); MV.ponto(a.M, a.sx, 2, cA, 0, .13, .01); poe(cA, cA, .125, .3); for (i = 7; i < 9; i++) { MV.ponto(a.M, a.sx, i, cA); MV.ponto(a.M, a.sx, i, cB, 0, -.04, .15); poe(cA, cB, .055, .3); }
     a.cap = L; return L;
   }
 
@@ -156,7 +159,7 @@
   function simula(dt) {
     var a = tf, gk = gol(); tf += dt; if (fase === 'corre' || fase === 'defende') { if (!eu() && a < -ANTES - .5 && tf >= -ANTES - .5) apito(); if (a < 0 && tf >= 0 && !cob.foi) chuta(); if (eu() && cob.aposta && !gk.g.s && tf >= cob.aposta.em) { var ch = cob.foi && cob.prev ? cob.prev.t - B.t : 11 / cob.vel - tf; salta(gk, cob.aposta.z, cob.aposta.y, ch); } }
     batedor(bat(), tf, cob); var an = gk.cap, cp_ = goleiro(gk, dt, B, cob); if (!cob.foi) { mostraBola(0); return; }
-    if (B.preso) { MV.ponto(gk.M, 'h', 13, cA); MV.ponto(gk.M, 'h', 14, cB); B.x = (cA.x + cB.x) / 2 - .10; B.y = (cA.y + cB.y) / 2 + .02; B.z = (cA.z + cB.z) / 2; B.vx = B.vy = B.vz = 0; }
+    if (B.preso) { MV.ponto(gk.M, gk.sx, 13, cA); MV.ponto(gk.M, gk.sx, 14, cB); B.x = (cA.x + cB.x) / 2 - .10; B.y = (cA.y + cB.y) / 2 + .02; B.z = (cA.z + cB.z) / 2; B.vx = B.vy = B.vz = 0; }
     resto += dt; var n = Math.floor(resto / FI.DT), L = B.x > G - 4 ? cp_ : null, i, j, M_ = []; resto -= n * FI.DT; for (i = 0; i < n; i++) { if (L && an) { var k = (i + 1) / n; for (j = 0; j < L.length; j++) { var p = an[j], q_ = L[j], m = M_[j] || (M_[j] = { r: q_.r, e: q_.e, mao: q_.mao, vx: q_.vx, vy: q_.vy, vz: q_.vz }); m.ax = p.ax + (q_.ax - p.ax) * k; m.ay = p.ay + (q_.ay - p.ay) * k; m.az = p.az + (q_.az - p.az) * k; m.bx = p.bx + (q_.bx - p.bx) * k; m.by = p.by + (q_.by - p.by) * k; m.bz = p.bz + (q_.bz - p.bz) * k; } } FI.passo(B, L && an ? M_ : L); }
     eventos(); mostraBola(dt);
     if (!cob.r) { var par = Math.hypot(B.vx, B.vz), pas = cob.prev ? B.t > cob.prev.t + .12 : B.t > 1.2; if (B.preso) decide('defesa'); else if (B.x > G + .25 && !B.boca) decide(cob.trave ? 'trave' : cob.mao ? 'defesa' : 'fora'); else if (pas && (B.vx < -.2 || par < .6)) decide(cob.mao ? 'defesa' : cob.trave ? 'trave' : 'fora'); else if (B.t > 4) decide('fora'); }
@@ -182,11 +185,11 @@
   var folha = new Promise(function (ok) { var f = document.querySelector('#fontes'); if (!f || f.media !== 'print') return ok(); f.addEventListener('load', ok); f.addEventListener('error', ok); });
   var fontes = document.fonts && document.fonts.load ? Promise.race([folha.then(function () { return Promise.all(['800 40px "Roboto Condensed"', '900 40px "Roboto Condensed"', '700 40px Roboto', '600 40px "Roboto Slab"'].map(function (f) { return document.fonts.load(f, 'GRÊMIO'); })); }), new Promise(function (ok) { setTimeout(ok, 2500); })]).catch(function () {}) : Promise.resolve();
   var brasoes = Promise.all(['gre', 'fla', 'topo'].map(function (k) { return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = function () { (window.ESCUDOS_IMG = window.ESCUDOS_IMG || {})[k] = i.width ? i : null; ok(); }; i.src = window.ESCUDOS[k].src; }); }));
-  Promise.all([window.PEGA('modelos/arena.glb.js'), window.PEGA('modelos/gente.js'), window.PEGA('modelos/movimentos.js'), fontes, brasoes]).then(function () { barra(.4); return new Promise(function (ok) { setTimeout(ok, 20); }); }).then(function () {
+  Promise.all([window.PEGA('modelos/arena.glb.js'), window.PEGA('modelos/gente.js'), window.PEGA('modelos/movimentos.js'), q.has('antigo') ? 0 : window.PEGA('modelos/real.js'), fontes, brasoes]).then(function () { barra(.4); return new Promise(function (ok) { setTimeout(ok, 20); }); }).then(function () {
     GE = window.GENTE = window.CriarGente(T, ren, celular, true); MV = GE.MV; A1 = MV.nova(); A2 = MV.nova(); A3 = MV.nova(); P = MV.P; AR = window.CriarArena(T, celular); g = AR.grupo; cena.add(g); AR.camera = cam; FS = window.CriarFesta(T, AR, celular); EF = window.CriarEfeitos(T, ren, celular); if (leve) EF.ligar(false);
     g.add(new T.HemisphereLight(0xdcecff, 0x3c6a44, .75)); var sol = new T.DirectionalLight(0xffffff, .75); sol.position.set(-30, 60, 25); g.add(sol);
     var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(2,16,8,.75)'); gr.addColorStop(1, 'rgba(2,16,8,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); sombraM = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false });
-    criaBola(); batG = ator({ padrao: 1, calca: '#0b0f15', meia: '#f4f7fa', meia2: '#1184d6', pele: '#b97c53', cabelo: '#17100d', num: 9, esc: 0, sapato: '#f2f4f6' }, 'topete'); golG = ator({ padrao: 4, c1: '#1f8a4c', c2: '#0d3f24', calca: '#1f8a4c', meia: '#1f8a4c', meia2: '#f4f7fa', pele: '#e0aa80', cabelo: '#2b1b12', num: 0, esc: 0 }, 'curto'); batF = ator({ padrao: 2, c1: '#b81d10', c2: '#f4f4f4', c3: '#0c0c0e', gola: 1, calca: '#f1f2f4', meia: '#b81d10', meia2: '#0c0c0e', pele: '#8a5636', cabelo: '#0e0b0a', num: 9, esc: 1, sapato: '#15181e', bb: 1 }, 'crespo'); golF = ator({ padrao: 4, c1: '#e07a1c', c2: '#1b1e26', calca: '#e07a1c', meia: '#e07a1c', meia2: '#1b1e26', pele: '#c98c62', cabelo: '#17100d', num: 0, esc: 1 }, 'risca'); batF.ver(false); golG.ver(false);
+    criaBola(); batG = ator({ padrao: 1, calca: '#0b0f15', meia: '#f4f7fa', meia2: '#1184d6', pele: '#b97c53', cabelo: '#17100d', num: 9, esc: 0, sapato: '#f2f4f6' }, 'topete', 'batG'); golG = ator({ padrao: 4, c1: '#1f8a4c', c2: '#0d3f24', calca: '#1f8a4c', meia: '#1f8a4c', meia2: '#f4f7fa', pele: '#e0aa80', cabelo: '#2b1b12', num: 0, esc: 0 }, 'curto', 'golG'); batF = ator({ padrao: 2, c1: '#b81d10', c2: '#f4f4f4', c3: '#0c0c0e', gola: 1, calca: '#f1f2f4', meia: '#b81d10', meia2: '#0c0c0e', pele: '#8a5636', cabelo: '#0e0b0a', num: 9, esc: 1, sapato: '#15181e', bb: 1 }, 'crespo', 'batF'); golF = ator({ padrao: 4, c1: '#e07a1c', c2: '#1b1e26', calca: '#e07a1c', meia: '#e07a1c', meia2: '#1b1e26', pele: '#c98c62', cabelo: '#17100d', num: 0, esc: 1 }, 'risca', 'golF'); batF.ver(false); golG.ver(false);
     var l = new T.GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); var u = window.BYTES(window.ARENA_GLB.arena); return new Promise(function (ok, no) { l.parse(u.buffer, '', ok, no); });
   }).then(function (gl) {
     delete window.ARENA_GLB; AR.estrutura(gl, window.ARENA_GANHOS); AR.cobrir(true); AR.tampar(''); AR.torcida.visible = true; FS.panos.visible = true; barra(.8); return window.COMPILA(ren, cena, cam);
