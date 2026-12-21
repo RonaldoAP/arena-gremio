@@ -2,7 +2,8 @@
 window.CriarGente = function (T, ren, celular, depois) {      // depois: quem chama tira as fotos da torcida quando os efeitos estiverem compilados
   'use strict';
   var D = window.ARENA_GENTE, CL = window.ARENA_CLIMA, ESC = window.ESCUDOS_IMG || {}, by = D.b, i; if (typeof by === 'string') { var bin = atob(by); by = new Uint8Array(bin.length); for (i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); } D.b = null;
-  var RE = window.ARENA_REAL, rb = null; if (RE) { rb = RE.b; if (typeof rb === 'string') { var bn = atob(rb); rb = new Uint8Array(bn.length); for (i = 0; i < bn.length; i++) rb[i] = bn.charCodeAt(i); } RE.b = null; }
+  function bytes(b) { if (typeof b !== 'string') return b; var bn = atob(b), u = new Uint8Array(bn.length); for (var i = 0; i < bn.length; i++) u[i] = bn.charCodeAt(i); return u; }
+  var RE = window.ARENA_REAL, rb = null; if (RE) { rb = RE.b = bytes(RE.b); }
   var pecas = {}; D.p.forEach(function (p) { pecas[p.s + p.n + p.l] = p; });
   var C = function (h) { return new T.Color(h).convertSRGBToLinear(); }, V = function (x, y, z) { return new T.Vector3(x, y, z); }, lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -14,8 +15,8 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     return { position: new T.BufferAttribute(P, 3), normal: new T.BufferAttribute(N, 3, true), q: new T.BufferAttribute(Q, 2), bi: new T.BufferAttribute(B, 4), bw: new T.BufferAttribute(W, 4, true), index: new T.BufferAttribute(I, 1) };
   }
   // jogadores realistas (scripts/real.py): corpo MakeHuman com textura, mesmas regiões e ossos, mais o atributo uv
-  function real(a) {
-    var ps = RE.p.filter(function (p) { return p.a === a; }), nv = 0, ni = 0; ps.forEach(function (p) { nv += p.v; ni += p.i; });
+  function real(a, F) {
+    F = F || RE; var rb = F.b, ps = F.p.filter(function (p) { return p.a === a; }), nv = 0, ni = 0; ps.forEach(function (p) { nv += p.v; ni += p.i; });
     var P = new Int16Array(nv * 3), N = new Int8Array(nv * 3), Q = new Uint8Array(nv * 2), B = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), U = new Uint16Array(nv * 2), I = new Uint32Array(ni), v = 0, k = 0, i;
     ps.forEach(function (p) { var o = p.o; P.set(new Int16Array(rb.buffer.slice(o, o += p.v * 6)), v * 3); N.set(new Int8Array(rb.buffer.slice(o, o += p.v * 3)), v * 3); for (i = 0; i < p.v; i++) { Q[(v + i) * 2] = rb[o + i]; Q[(v + i) * 2 + 1] = p.r; } o += p.v; B.set(rb.subarray(o, o += p.v * 4), v * 4); W.set(rb.subarray(o, o += p.v * 4), v * 4); U.set(new Uint16Array(rb.buffer.slice(o, o += p.v * 4)), v * 2); var ix = new Uint16Array(rb.buffer.slice(o, o + p.i * 2)); for (i = 0; i < p.i; i++) I[k + i] = ix[i] + v; v += p.v; k += p.i; });
     return { position: new T.BufferAttribute(P, 3), normal: new T.BufferAttribute(N, 3, true), q: new T.BufferAttribute(Q, 2), bi: new T.BufferAttribute(B, 4), bw: new T.BufferAttribute(W, 4, true), uv: new T.BufferAttribute(U, 2, true), index: new T.BufferAttribute(I, 1) };
@@ -65,6 +66,7 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     'else if(R<6.5){vec3 c=vec3(sign(B.x)*.035,1.660,.080),u=normalize(B-c);float r=length(u.xy-vec2(-sign(B.x)*.03,.02));a=vec3(.86,.85,.82);a=mix(a,iris,1.-smoothstep(.50,.54,r));a=mix(a,iris*.35,smoothstep(.42,.47,r)*(1.-smoothstep(.52,.55,r)));a=mix(a,vec3(.008),1.-smoothstep(.24,.28,r));a*=mix(.45,1.,smoothstep(.62,.18,u.y));float g=1.-smoothstep(.07,.11,length(u.xy-vec2(.16,.22)));emi=g*.9;esp=.12;bri=60.;ao=max(ao,.75);}\n' +
     'else if(R<7.5&&real>.5){vec4 tb=texture2D(pel,vU);if(tb.a<.45)discard;a=pow(tb.rgb,vec3(2.2))*.7;ao=1.;}\n' +
     'else if(R<7.5){a=cabelo*.8;ao=1.;}\n' +
+    'else if(R>8.5){a=cabelo*.55;esp=0.;}\n' +
     'else{a=ace;if(B.y<1.56){float k=B.y<1.40?B.y:1.4+atan(B.x,B.z)*.075;float s=fract(k/.135)*.135;a=mix(c1,c2,faixa(s,.045,.055));a=mix(a,c3,faixa(s,.055,.100));a=mix(a,c2,faixa(s,.100,.110));a*=.88+.2*step(.5,fract(B.x*150.+B.y*20.))*fino+.1*(1.-fino);a=mix(a,c2,step(B.y,1.135)*step(.5,fract(B.x*90.)));}else{a=mix(a,ace*.55,step(abs(fract(atan(B.x,B.z)/1.0472)-.5),.012)*step(1.735,B.y)*fino);a=mix(a,c2,step(length(vec2(B.x/.021,(B.y-1.762)/.016)),1.)*step(.05,B.z));}}\n' +
     // luz: refletores em volta do estádio à noite, sol e céu de dia
     'float wr=.22+.25*sss;vec3 k1=normalize(vec3(-.45,.80,.42)),k2=normalize(vec3(.62,.62,-.45)),k3=normalize(vec3(.1,.5,.9));float n1=max(0.,(dot(n,k1)+wr)/(1.+wr)),n2=max(0.,(dot(n,k2)+wr)/(1.+wr));' +
@@ -83,7 +85,8 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
 
   // ---- pose: ângulos -> 15 matrizes. Frente +z; braço e coxa negativos vão para a frente
   var J = {}; ['h', 'f'].forEach(function (s) { var j = D.j[s], hx = j[3]; J[s] = { q: V(0, .93, 0), t: V(0, 1.02, 0), c: V(0, 1.525, -.012), x: V(hx, .90, 0), jo: V(hx + .004, .495, .004), p: V(hx + .006, .085, -.012), o: V.apply(null, j[0]), e: V.apply(null, j[1]), u: V.apply(null, j[2]) }; });
-  if (RE) Object.keys(RE.j).forEach(function (a) { var q = RE.j[a], L = {}; for (var k in q) L[k] = V.apply(null, q[k]); J[a] = L; D.j[a] = [q.o, q.e, q.u, q.x[0]]; });
+  function juntas(F) { Object.keys(F.j).forEach(function (a) { var q = F.j[a], L = {}; for (var k in q) L[k] = V.apply(null, q[k]); J[a] = L; D.j[a] = [q.o, q.e, q.u, q.x[0]]; }); }
+  if (RE) juntas(RE);
   var E = new T.Euler(), R1 = new T.Matrix4(), R2 = new T.Matrix4(), T1 = new T.Matrix4(), T2 = new T.Matrix4();
   function gira(o, pai, j, sx, rot) { T1.makeTranslation(sx * j.x, j.y, j.z); T2.makeTranslation(-sx * j.x, -j.y, -j.z); o.copy(pai).multiply(T1).multiply(rot).multiply(T2); return o; }
   function eul(x, y, z, o) { return R1.makeRotationFromEuler(E.set(x || 0, y || 0, z || 0, o || 'YXZ')); }
@@ -104,7 +107,7 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
   function poseTorcida(M, s, qual, t, v, pulo, calmo) {
     if (MV && calmo) { MV.pega(mA, CALMA[(v * 5 + (v >> 2)) % 8], t * (.92 + v % 5 * .03) + v * 2.3, true); MV.junta(mA, mA, MV.P.neutro, 1, MV.APRUMO); mA.x *= .5; mA.z *= .5; mA.h = 0; return MV.aplica(M, s, mA); }
     var f = t + v * 1.7, a = { raiz: raiz, quad: [0, 0, 0], tro: [.04, .05 * Math.sin(f * .6), .02 * Math.sin(f * .9)], cab: [.02 + .04 * Math.sin(f * .7), .22 * Math.sin(f * .33 + v), .05 * Math.sin(f * .5)], coxa: [[0, .06], [0, .06]], jo: [.04, .04], pe: [0, 0], bra: [], cot: [], mao: [0, 0] };
-    if (qual === 0 || qual === 3) { raiz.makeTranslation(0, -.385, -.02); a.quad = [-.06, 0, 0]; a.coxa = [[-1.46, .10 + v % 3 * .06], [-1.46, .10 + v % 2 * .09]]; a.jo = [1.44 + v % 2 * .16, 1.40]; a.pe = [.05, .05]; var m = v % 3; a.tro[0] = [.02, .30, .10][m]; a.cab[0] -= [.02, .28, .08][m]; a.bra = m === 1 ? [[-.62, .18, .25], [-.62, .18, .25]] : m ? [[-.50, .14, .75], [-.50, .14, .75]] : [[-.52, .10, .10], [-.52, .10, .10]]; a.cot = m === 1 ? [-1.02, -1.02] : m ? [-1.25, -1.12] : [-.80, -.80];
+    if (qual === 0 || qual === 3) { raiz.makeTranslation(0, .545 - J[s].q.y, -.02); a.quad = [-.06, 0, 0]; a.coxa = [[-1.46, .10 + v % 3 * .06], [-1.46, .10 + v % 2 * .09]]; a.jo = [1.44 + v % 2 * .16, 1.40]; a.pe = [.05, .05]; var m = v % 3; a.tro[0] = [.02, .30, .10][m]; a.cab[0] -= [.02, .28, .08][m]; a.bra = m === 1 ? [[-.62, .18, .25], [-.62, .18, .25]] : m ? [[-.50, .14, .75], [-.50, .14, .75]] : [[-.52, .10, .10], [-.52, .10, .10]]; a.cot = m === 1 ? [-1.02, -1.02] : m ? [-1.25, -1.12] : [-.80, -.80];
       if (qual === 3) { var p = Math.abs(Math.sin(t * 6.5 + v)); a.bra = [[-.95, .30 - p * .05, .42 + .22 * p], [-.95, .30 - p * .05, .42 + .22 * p]]; a.cot = [-1.35, -1.35]; a.tro[0] += .04 * p; } }
     else { raiz.makeTranslation(0, pulo ? Math.abs(Math.sin(t * 6.6)) * .20 : qual === 2 ? Math.abs(Math.sin(t * 5.2 + v)) * .09 : 0, 0); var w = Math.sin(t * 5.2 + v * 1.3), g = v % 4; if (qual === 1) { a.bra = g === 0 ? [[-.25, .16, .3], [-.25, .16, .3]] : g === 1 ? [[-.95, .28 - .06 * w, .60], [-.95, .28 - .06 * w, .60]] : g === 2 ? [[-.1, .12, 0], [-2.55 + .22 * w, .25, 0]] : [[-.55, .22, 1.05], [-.55, .22, 1.05]]; a.cot = g === 0 ? [-.35, -.35] : g === 1 ? [-1.35, -1.35] : g === 2 ? [-.25, -.35] : [-1.75, -1.60]; }
       else { a.bra = g === 3 ? [[-2.75 + .15 * w, .30, 0], [-.9, .5, .5]] : g === 1 ? [[-2.5 + .2 * w, .62, 0], [-2.5 - .2 * w, .62, 0]] : [[-2.85 + .12 * w, .42, 0], [-2.85 + .12 * w, .42, 0]]; a.cot = g === 3 ? [-.35, -1.7] : g === 1 ? [-.85, -.85] : [-.25, -.35]; a.cab[0] = -.16; a.tro[0] = -.06; a.jo = [.10 + .1 * Math.abs(w), .10 + .1 * Math.abs(w)]; a.coxa = [[-.06, .10], [-.06, .10]]; } }
@@ -127,6 +130,16 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     }
   })();
 
+  // ---- povo realista (scripts/real.py povo + povo_atlas.py): os 32 da torcida passam a usar 16 corpos MakeHuman; chega depois da abertura e troca as figuras antigas
+  var CORPO = [0, 9, 1, 10, 2, 3, 11, 4, 12, 5, 13, 6, 7, 14, 8, 15, 1, 9, 4, 10, 6, 12, 2, 13, 7, 11, 3, 14, 5, 9, 0, 12],
+    CABR = ['#3a2416', '#0e0b0a', '#5a4636', '#17100d', '#0e0b0a', '#a9a9a6', '#17100d', '#6b4a2c', '#2b1b12', '#7a5532', '#0e0b0a', '#5c3220', '#0e0b0a', '#2b1b12', '#17100d', '#c9c6bf'], PV = null, torcidas = [], txPov = {};
+  function corpoDe(F, a) { var j = F.j[a]; return { at: real(a, F), esc: j.o[1] / 1.425, pulso: Math.hypot(j.u[0] - j.o[0], j.u[1] - j.o[1]) / (j.o[1] / 1.425) }; }
+  function texPovo(k) { return txPov[k] = txPov[k] || new Promise(function (ok) { var t = new T.TextureLoader().load('modelos/povo-' + k + (celular ? '-m' : '') + '.webp', function () { ok(t); }, undefined, function () { ok(null); }); t.anisotropy = 4; }); }
+  function adota(F) {                                     // F: window.ARENA_POVO. Devolve uma promessa: troca os corpos, refaz as fotos e os grupos 3D
+    if (PV || !F) return Promise.resolve(!!PV); F.b = bytes(F.b); juntas(F); if (MV && MV.prep) MV.prep();
+    return texPovo('t').then(function (tx) { if (!tx) return false; PV = F;
+      elenco.forEach(function (r, v) { var b = 't' + CORPO[v], c = corpoDe(F, b); r.s0 = r.s; r.s = b; r.pel = tx; r.escala = c.esc; r.manga = .19; r.cabelo = CABR[CORPO[v]]; if (r.padrao === 5) r.padrao = 3; geos[v] = c.at; });
+      torcidas.forEach(function (f) { f(); }); fotografa(); return true; }); }
   // ---- sprites: cada pessoa fotografada em 3 poses e 5 ângulos, uma vez, na abertura
   var LC = 64, AC = 136, ALT = 2.16, LAR = ALT * LC / AC, rt = new T.WebGLRenderTarget(2048, 2048, { minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, samples: 4 }); rt.texture.anisotropy = 4;
   var geos = elenco.map(function (r) { return montar(r.s, r.p, 1); });
@@ -155,7 +168,7 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     m.frustumCulled = false; m.visible = false;
     var LIM = o.calmo || o.fora ? 60 : celular ? 110 : 340, RAIO = celular ? 13 : 24, G = {}, ult = V(1e9, 0, 0), fim = -9, marc = [], gr = new T.Group(); m.add(gr);
     function grupo(v, p) { var k = v * 4 + p; if (G[k]) return G[k]; var r = elenco[v], M = ossos(), ge = geometria(geos[v], true), a = new T.InstancedBufferAttribute(new Float32Array(40 * 4), 4), b = new T.InstancedBufferAttribute(new Float32Array(40 * 4), 4); a.setUsage(T.DynamicDrawUsage); b.setUsage(T.DynamicDrawUsage); ge.setAttribute('ip', a); ge.setAttribute('ir', b); ge.instanceCount = 0; var me = new T.Mesh(ge, material(Object.assign({}, r, { ossos: M, luz: U.luz, boca: p && !o.calmo ? 1 : 0, alto: 7, fora: o.calmo || o.fora ? 1 : 0 }), true)); me.frustumCulled = false; gr.add(me); return G[k] = { m: me, M: M, v: v, p: p, n: 0, a: a, b: b }; }
-    var lc = V(0, 0, 0), puloAnt = 0;
+    var lc = V(0, 0, 0), puloAnt = 0; torcidas.push(function () { for (var k in G) { gr.remove(G[k].m); G[k].m.geometry.dispose(); G[k].m.material.dispose(); delete G[k]; } ult.set(1e9, 0, 0); });
     m.perto = function (cam, ja, outro) {
       if (!m.visible) return; var t = U.t.value, k, g, vivo = U.ola.value > -50 || U.pulo.value !== puloAnt; puloAnt = U.pulo.value; lc.copy(cam.position); m.parent.worldToLocal(lc);
       if (ja || lc.distanceTo(ult) > .6 || Math.abs(t - fim) > (vivo ? .10 : .35)) {
@@ -168,5 +181,5 @@ window.CriarGente = function (T, ren, celular, depois) {      // depois: quem ch
     };
     return m;
   }
-  return { real: RE ? function (a) { var j = RE.j[a]; if (!j) return null; var e = j.o[1] / 1.425; return { at: real(a), esc: e, pulso: Math.hypot(j.u[0] - j.o[0], j.u[1] - j.o[1]) / e }; } : null, fotografa: fotografa, U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
+  return { real: RE ? function (a) { return RE.j[a] ? corpoDe(RE, a) : null; } : null, adota: adota, povo: function (a) { return PV && PV.j[a] ? corpoDe(PV, a) : null; }, texPovo: texPovo, get PV() { return PV; }, fotografa: fotografa, U: pub, montar: montar, geometria: geometria, material: material, ossos: ossos, pose: pose, poseTorcida: poseTorcida, torcida: torcida, elenco: elenco, rt: rt, J: J, MV: MV, osso: GL_OSSO };
 };

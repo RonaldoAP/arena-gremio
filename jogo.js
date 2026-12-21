@@ -53,8 +53,16 @@ window.CriarJogo = function (T, g, GE, celular) {
     Object.assign(r, ju ? { padrao: 4, c1: '#e9d23a', c2: '#14181f', calca: '#12161d', meia: '#12161d', meia2: '#e9d23a', num: -1 } : gk ? casa ? { padrao: 4, c1: '#1f8a4c', c2: '#0d3f24', calca: '#1f8a4c', meia: '#1f8a4c', meia2: '#f4f7fa' } : { padrao: 4, c1: '#e07a1c', c2: '#1b1e26', calca: '#e07a1c', meia: '#e07a1c', meia2: '#1b1e26' } : casa ? { padrao: 1, calca: '#0b0f15', meia: '#f4f7fa', meia2: '#1184d6' } : { padrao: 2, c1: '#b81d10', c2: '#f4f4f4', c3: '#0c0c0e', gola: 1, calca: '#f1f2f4', meia: '#b81d10', meia2: '#0c0c0e' });
     var p = ['cabeca', 'olho', 'sobr', 'bracos', 'camisa', 'pernas', 'calcao', 'meias', 'pes', ca]; if (i % 5 === 2) p.push('barba'); var k = p.join(); gs[k] = gs[k] || [0, 1].map(function (l) { return GE.geometria(GE.montar('h', p, l)); });
     var M = GE.ossos(), me = new T.Mesh(gs[k][1], GE.material(Object.assign(r, { ossos: M }))), so = new T.Mesh(gs[k][1], sombraM); so.onBeforeRender = function () { sombraM.uniforms.ossos.value = M; sombraM.uniformsNeedUpdate = true; }; so.renderOrder = -5; [me, so].forEach(function (o) { o.frustumCulled = false; gr.add(o); });
-    time.push({ m: me, s: so, M: M, g: gs[k], e: .97 + (i * 7 % 10) * .008, v: 0, rumo: undefined });
+    time.push({ m: me, s: so, M: M, g: gs[k], e: .97 + (i * 7 % 10) * .008, v: 0, rumo: undefined, r: r, sx: 'h' });
   })(i);
+  // jogadores realistas (modelos/povo.js): 6 corpos de linha e 2 goleiros, trocados quando o arquivo chega
+  function adota() {
+    if (!GE.PV || !GE.povo('j0')) return Promise.resolve(false);
+    return GE.texPovo('j').then(function (tx) { if (!tx) return false;
+      time.forEach(function (J_, i) { var gk = i === 0 || i === 11, b = gk ? (i ? 'j7' : 'j6') : i === 22 ? 'j1' : 'j' + (i < 11 ? (i - 1) % 6 : (i + 2) % 6), c = GE.povo(b), ge = GE.geometria(c.at), m0 = J_.m.material;
+        J_.m.material = GE.material(Object.assign({}, J_.r, { s: b, pel: tx, escala: c.esc, luva: gk ? c.pulso - .02 : 0, manga: gk ? c.pulso - .05 : J_.r.manga, ossos: J_.M })); m0.dispose();
+        J_.g = [ge, ge]; J_.m.geometry = ge; J_.s.geometry = ge; J_.e = 1; J_.sx = b; });
+      return true; }); }
   var mancha = document.createElement('canvas'); mancha.width = mancha.height = 64; (function () { var x = mancha.getContext('2d'), q = x.createRadialGradient(32, 32, 2, 32, 32, 31); q.addColorStop(0, 'rgba(2,16,8,.75)'); q.addColorStop(1, 'rgba(2,16,8,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); })();
   var sombra = new T.InstancedMesh(new T.PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(mancha), transparent: true, depthWrite: false }), N + 1); sombra.frustumCulled = false; sombra.renderOrder = -6; gr.add(sombra);
   // túnel inflável da entrada
@@ -95,11 +103,11 @@ window.CriarJogo = function (T, g, GE, celular) {
       if (fest) { if (v < 1.6) { MV.pega(a1, i % 2 ? 'pula' : 'feliz', t * (i % 2 ? .9 : 1.1) + i * .17, true); MV.junta(p_, p_, a1, sv((1.6 - v) / 1.2)); } MV.junta(p_, p_, i % 3 === 1 && v > 2 ? P.abre : P.viva, .85 * fest, MV.BRACOS); }
       var lam = !ehGol && !ent && i < 11 && i ? sv((fim - .12) / .5) * (i === chute.p ? 1 : .55) * (1 - sv((fim - 4.2) / 1.5)) : 0; if (lam && (i === chute.p || i % 3 === 0)) MV.junta(p_, p_, P.cabeca, lam * .95, MV.TRONCO);
       p_.altura = undefined; var pulou = noGol && salto(p_, t, z); alt = pulou ? p_.altura : undefined; p_.h += h;
-      var un = J_.m.material.uniforms; un.mov.value = cor; un.fase.value = J_.fase * 6.2832; un.suor.value = suor; un.boca.value = fest > .4 || (cor > .7 && i % 2) ? 1 : 0; mt(M0, x, .02, z, 0, a, 0); M0.multiply(M1.makeScale(J_.e, J_.e, J_.e)); MV.aplica(J_.M, 'h', p_, M0, alt); MV.ponto(J_.M, 'h', 0, p0);
+      var un = J_.m.material.uniforms; un.mov.value = cor; un.fase.value = J_.fase * 6.2832; un.suor.value = suor; un.boca.value = fest > .4 || (cor > .7 && i % 2) ? 1 : 0; mt(M0, x, .02, z, 0, a, 0); M0.multiply(M1.makeScale(J_.e, J_.e, J_.e)); MV.aplica(J_.M, J_.sx, p_, M0, alt); MV.ponto(J_.M, J_.sx, 0, p0);
       if (cam) { var d = Math.hypot(cam.position.x - x, cam.position.y - 7 - 1, cam.position.z - z) * cam.fov / 46, fino = d < (celular ? 11 : 24), ge = J_.g[fino ? 0 : 1]; if (J_.m.geometry !== ge) J_.m.geometry = ge; J_.s.visible = d < 90; }
       sombra.setMatrixAt(i, mt(M2, p0.x, .026, p0.z));
     }
     sombra.setMatrixAt(N, M2.makeScale(.34, 1, .34).setPosition(bb.x, .027, bb.z)); sombra.instanceMatrix.needsUpdate = true;
   }
-  return { grupo: gr, desenha: desenha, lugar: lugar, jogada: jogada, JOGADAS: JOGADAS, suar: function (v) { suor = v; }, get GOL() { return GOL; }, get DUR() { return DUR; }, get tipo() { return cur.tipo; }, get alvo() { return cur.alvo; }, bola: function (t) { return bola(((t % DUR) + DUR) % DUR, bb); } };
+  return { adota: adota, grupo: gr, desenha: desenha, lugar: lugar, jogada: jogada, JOGADAS: JOGADAS, suar: function (v) { suor = v; }, get GOL() { return GOL; }, get DUR() { return DUR; }, get tipo() { return cur.tipo; }, get alvo() { return cur.alvo; }, bola: function (t) { return bola(((t % DUR) + DUR) % DUR, bb); } };
 };

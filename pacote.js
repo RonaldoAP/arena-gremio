@@ -10,6 +10,10 @@
   function b8(u, o, n, st, d) { var a = new Uint8Array(n), k = o; for (var s = 0; s < st; s++) for (var i = s; i < n; i += st) a[i] = u[k++] + (d && i >= st ? a[i - st] : 0); return a; }
   var ABRE = {
     real: function (j, u) { window.ARENA_REAL = { p: j.p, j: j.j, b: u.slice() }; },
+    povo: function (j, u) { return window.MeshoptDecoder.ready.then(function () {
+      var o = 0, by = new Uint8Array(j.t), L = j.p, m = L.map(function (p) { return p.o; }), poe = function (i, a) { by.set(a, m[i]); m[i] += a.length; };
+      L.forEach(function (p, i) { poe(i, i16(u, o, p.v * 3, 3)); o += p.v * 6; }); L.forEach(function (p, i) { poe(i, b8(u, o, p.v * 3, 3, 1)); o += p.v * 3; }); L.forEach(function (p, i) { poe(i, b8(u, o, p.v, 1, 1)); o += p.v; }); L.forEach(function (p, i) { poe(i, b8(u, o, p.v * 4, 4, 0)); o += p.v * 4; }); L.forEach(function (p, i) { poe(i, b8(u, o, p.v * 4, 4, 1)); o += p.v * 4; }); L.forEach(function (p, i) { poe(i, i16(u, o, p.v * 2, 2)); o += p.v * 4; });
+      L.forEach(function (p, i) { var t = new Uint8Array(p.i * 4); window.MeshoptDecoder.decodeIndexBuffer(t, p.i, 4, u.subarray(o, o += j.ix[i])); poe(i, new Uint8Array(new Uint16Array(new Uint32Array(t.buffer)).buffer)); }); window.ARENA_POVO = { p: L, j: j.j, a: j.a, b: by }; }); },
     bairro: function (j, u) { window.RPX_BAIRRO = i16(u, 0, j.n, 2); },
     mov: function (j, u) { var o = 0; for (var k in j.m) { var c = j.m[k], q = c.n * 60, p = c.n * 3; c.q = i16(u, o, q, 60); o += q * 2; c.p = i16(u, o, p, 3); o += p * 2; } window.GENTE_MOV = j.m; },
     glb: function (j, u) { (window.ARENA_GLB = window.ARENA_GLB || {})[j.k] = u.slice(); Object.assign(window, j.g); },

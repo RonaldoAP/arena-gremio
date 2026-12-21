@@ -195,6 +195,8 @@
     delete window.ARENA_GLB; AR.estrutura(gl, window.ARENA_GANHOS); AR.cobrir(true); AR.tampar(''); AR.torcida.visible = true; FS.panos.visible = true; barra(.8); return window.COMPILA(ren, cena, cam);
   }).then(function () {
     barra(1); GE.fotografa(); AR.torcida.perto(cam, true); tamanho(); cp.set(30, 12.5, 15); ca.set(56, 11, 0); inicio(); $('#carga').classList.add('fim'); document.documentElement.setAttribute('data-arena', '1'); document.documentElement.setAttribute('data-modelos', '1');
+    // torcida realista (modelos/povo.js) depois que o jogo já abriu
+    if (!q.has('antigo')) window.PEGA('modelos/povo.js').then(function () { return GE.adota(window.ARENA_POVO); }).then(function () { AR.torcida.perto(cam, true); document.documentElement.setAttribute('data-povo', '1'); }).catch(function (e) { console.warn('povo', e); });
     window.PEN = { novo: novo, mira: mira, MV: MV, FI: FI, chuta: function (z, y, r) { mira.z = z; mira.y = y; segura = true; anel = (2.3 - (r || 1)) / 2; solta(); }, defende: defende, passa: function (dt) { simula(dt * ritmo); }, zera: function (v) { D = { g: [], f: [], vez: v }; prepara(true); }, estado: function () { return { fase: fase, t: tf, cob: cob, D: D, B: B, gol: D && gol() }; } };
   }).catch(function (e) { console.error(e); $('#carga span').textContent = 'Não foi possível abrir o jogo. Recarregue a página.'; });
   quadro();
