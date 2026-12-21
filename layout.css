@@ -9,7 +9,7 @@
 [data-layout="1"] nav button svg{box-sizing:content-box;padding:7px 15px;border-radius:99px}[data-layout="1"] nav [aria-pressed=true] svg{background:var(--azul)}
 [data-layout="1"] .marca{left:0;top:18px;width:var(--t);justify-content:center;z-index:6}[data-layout="1"] .marca span{display:none}[data-layout="1"] .marca img{height:76px}
 [data-layout="1"] .ops{left:8px;bottom:14px;width:88px;flex-wrap:wrap;gap:0;z-index:6}[data-layout="1"] .ops button{width:44px;padding:0}[data-layout="1"] .ops button span{display:none}
-[data-layout="1"] .placar{right:28px;top:24px;font-size:30px;border-radius:10px;background:#061020}[data-layout="1"] .placar span{border:0;padding:13px 16px}[data-layout="1"] .placar span:last-child{border:0}[data-layout="1"] .placar img{height:38px;margin:-7px 0}[data-layout="1"] .placar strong{background:none;color:#fff;padding:13px 4px;min-width:72px}
+
 [data-layout="1"] #painel{left:var(--t);top:0;bottom:0;width:344px;max-height:none;border-radius:0;background:#0b1b30;color:#fff;padding:26px 22px;box-shadow:24px 0 60px #0005;scrollbar-color:#3a5470 transparent}
 [data-layout="1"] #painel p,[data-layout="1"] .setor small,[data-layout="1"] .setor svg,[data-layout="1"] .filtro button{color:#b1c5da}[data-layout="1"] .setor{border-color:#ffffff1a;padding:13px 4px}[data-layout="1"] .setor i{width:10px;height:10px;border-radius:50%;transform:none;box-shadow:0 0 0 1px #ffffff55}
 [data-layout="1"] .filtro [aria-pressed=true]{background:#fff;color:#0a1420}[data-layout="1"] .filtro button:hover{background:#ffffff14}[data-layout="1"] .filtro [aria-pressed=true]:hover{background:#fff}
@@ -23,10 +23,10 @@
 [data-layout="1"] #musica{top:auto;bottom:14px;right:auto;left:calc(var(--t) + 14px);max-height:calc(100vh - 28px);border-radius:12px}
 /* placar e botões no centro da área livre; azul do Grêmio nos marcadores e botões */
 [data-layout="1"]{--gre:#0b74bd;--gre2:#0d8be0;--meio:calc(50% + var(--t) / 2)}
-[data-layout="1"] .placar{left:var(--meio);right:auto;transform:translateX(-50%)}
+
 [data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:var(--meio);transform:translateX(-50%);background:var(--gre);box-shadow:0 10px 34px #0006}
 [data-layout="1"][data-modo=vista] #jogo{left:calc(50% + var(--t) / 2 + 172px)}
-[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:calc(50% + var(--t) / 2 + 172px)}
+
 [data-layout="1"] #festa button:hover,[data-layout="1"] #jogo button:hover{background:var(--gre2)}[data-layout="1"] #jogo [aria-pressed=true]{background:#fff;color:#0a1420}
 [data-layout="1"] .pino{background:var(--gre);font-weight:700;box-shadow:0 4px 16px #0005}[data-layout="1"] .pino::after{border-top-color:var(--gre)}[data-layout="1"] button.pino:hover{background:var(--gre2)}[data-layout="1"] button.pino:hover::after{border-top-color:var(--gre2)}
 [data-layout="1"] #gol{left:var(--meio)}[data-layout="1"] #aviso{left:var(--meio)}
@@ -53,7 +53,7 @@ nav #clima{position:static;flex:none;margin:14px 0 6px;background:#061020;justif
 [data-layout="1"] nav #clima button,[data-layout="1"] nav .ops button{display:flex;flex-direction:row;align-items:center}[data-layout="1"] nav #clima button{gap:6px;font:600 14px/1 Roboto,sans-serif;border-radius:99px}[data-layout="1"] nav #clima svg{width:18px;height:18px;padding:0;background:none}[data-layout="1"] nav .ops button{justify-content:flex-start;gap:20px;padding:0 16px;font:700 19px/1 var(--cond);border-radius:12px}[data-layout="1"] nav .ops svg{width:22px;height:22px;padding:0;background:none}[data-layout="1"] nav .ops [aria-expanded=true]{background:#ffffff12}
 #b-som{position:fixed;z-index:5;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:46px;height:46px;border-radius:50%;background:#061020;display:grid;place-items:center}#b-som[aria-pressed=true]{background:var(--azul)}
 [data-layout="1"] .marca{left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:auto}[data-layout="1"] .marca img{height:50px}
-[data-layout="1"] .placar,[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:50%;right:auto;top:max(11px,env(safe-area-inset-top));font-size:21px}[data-layout="1"] .placar span{padding:9px 11px}[data-layout="1"] .placar img{height:27px}[data-layout="1"] .placar strong{padding:9px 0;min-width:52px}
+
 [data-layout="1"] #lado{right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 108px);bottom:auto;transform:none;display:grid;gap:8px}[data-layout="1"] #lado [data-z="1"],[data-layout="1"] #lado [data-z="-1"]{display:none}#lado button{width:46px;height:46px}#dica{display:none}[data-modo=bairro] #dica{display:block;left:max(12px,env(safe-area-inset-left));top:auto!important;bottom:74px;font-size:12px}[data-modo=bairro] #dica small{font-size:12px}
 [data-layout="1"] #festa,[data-layout="1"] #jogo,[data-layout="1"][data-modo=campo] #jogo,[data-layout="1"][data-modo=gol] #jogo{left:50%;right:auto;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}[data-layout="1"] #festa button{padding:14px 13px;font-size:15px;gap:7px}[data-layout="1"] #jogo button{font-size:0;gap:0;padding:14px 19px}[data-layout="1"][data-modo=vista] #jogo{display:none}
 [data-layout="1"] #painel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:48vh;padding:16px 16px max(16px,env(safe-area-inset-bottom));border-radius:16px 16px 0 0}[data-layout="1"] .mapa{grid-template-columns:110px 1fr;margin:10px 0}[data-layout="1"] .mapa>div{flex-wrap:wrap}[data-layout="1"] .mapa strong{font-size:32px}
@@ -62,7 +62,7 @@ nav #clima{position:static;flex:none;margin:14px 0 6px;background:#061020;justif
 }
 @media (max-width:460px){[data-layout="1"] #festa{left:auto;right:10px;transform:none;max-width:calc(100vw - 74px)}[data-layout="1"] #festa button{padding:14px 10px;font-size:14px;gap:6px}html[data-layout="1"] #guia,html[data-layout="1"] #salas{left:auto;right:10px;transform:none;max-width:calc(100vw - 74px)}html[data-layout="1"] #salas button{padding-left:11px;padding-right:11px;font-size:14px}html[data-layout="1"] #jogo{left:auto;right:10px;transform:none;max-width:calc(100vw - 74px)}html[data-layout="1"] #jogo button,html[data-layout="1"] #jogo button:not(#j-pausa):not(#j-sair):not(#j-seguir){padding-left:13px;padding-right:13px}}
 /* deitado: ficha na lateral em vez de embaixo */
-@media (max-height:560px) and (min-width:701px){[data-layout="1"] #painel{top:0;right:auto;width:300px;max-height:none;border-radius:0}[data-layout="1"] .marca{z-index:3}[data-layout="1"][data-modo=setores] .placar,[data-layout="1"][data-modo=bloco] .placar,[data-layout="1"][data-modo=vista] .placar{left:calc(50% + 150px)}[data-layout="1"] #musica.mini{top:auto;bottom:70px}}
+@media (max-height:560px) and (min-width:701px){[data-layout="1"] #painel{top:0;right:auto;width:300px;max-height:none;border-radius:0}[data-layout="1"] .marca{z-index:3}[data-layout="1"] #musica.mini{top:auto;bottom:70px}}
 
 /* lances, torcida, replay, comparação e preferências */
 #menu-j{position:fixed;z-index:6;bottom:84px;left:var(--meio);transform:translateX(-50%);display:grid;gap:2px;min-width:250px;padding:8px;background:#061020f5;border-radius:16px;box-shadow:0 18px 50px #0008}[data-modo=vista] #menu-j{left:calc(50% + var(--t) / 2 + 172px)}
@@ -71,7 +71,7 @@ nav #clima{position:static;flex:none;margin:14px 0 6px;background:#061020;justif
 #comparar{position:fixed;inset:0 0 0 var(--t);z-index:4;pointer-events:none}.cc{position:absolute;top:24px;background:#061020e8;border-radius:12px;padding:13px 18px;max-width:calc(50% - 44px)}.cc b{display:block;font:800 25px/1.05 var(--cond)}.cc span{display:block;color:#b9cde2;font-size:14px;margin-top:3px}.cc button{pointer-events:auto;color:#8fd0ff;font-weight:600;font-size:14px;padding:8px 0 0}#cc-a{left:24px}#cc-b{left:calc(50% + 24px)}
 #comparar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#f3f7fb}
 .cb{position:absolute;z-index:2;bottom:26px;left:50%;transform:translateX(-50%);display:flex;background:var(--gre);border-radius:99px;overflow:hidden;pointer-events:auto}.cb button{font:700 15px/1 Roboto,sans-serif;padding:15px 18px;white-space:nowrap}.cb button:hover{background:var(--gre2)}
-[data-modo=comparar] .placar,[data-modo=comparar] #clima,[data-modo=comparar] #lado,[data-modo=comparar] #dica,[data-modo=comparar] .veu{display:none!important}
+[data-modo=comparar] #clima,[data-modo=comparar] #lado,[data-modo=comparar] #dica,[data-modo=comparar] .veu{display:none!important}
 .pref{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}.pref button{font:600 14px/1 Roboto,sans-serif;color:#dbe7f4;padding:10px 13px;border-radius:99px;box-shadow:inset 0 0 0 1.5px #ffffff3d}.pref button:hover{background:#ffffff14}.pref [aria-pressed=true]{background:var(--gre2);box-shadow:none;color:#fff}
 #painel h2{font:700 19px/1.1 var(--cond);margin-top:18px}.sug{margin-top:6px}.faixa{background:var(--gre);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:600;font-size:14.5px;display:flex;gap:10px;justify-content:space-between;align-items:center}.faixa button{font-weight:700;text-decoration:underline;padding:4px}
 [data-layout="1"] #painel p.info{color:#dbe7f4;margin:12px 0 0;font-weight:500}
@@ -81,11 +81,11 @@ nav #clima{position:static;flex:none;margin:14px 0 6px;background:#061020;justif
 /* por dentro da Arena */
 #salas{position:fixed;z-index:4;left:var(--meio);bottom:26px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--gre);box-shadow:0 10px 34px #0006}#salas[hidden]{display:none}#salas button{padding:13px 20px;border-radius:99px;color:#fff;font:700 18px/1 var(--cond);white-space:nowrap}#salas button:hover{background:var(--gre2)}#salas [aria-pressed=true]{background:#fff;color:#0a1420}
 #corte{position:fixed;inset:0;z-index:3;background:#04080e;opacity:0;pointer-events:none;transition:opacity .24s}#corte.on{opacity:1}
-[data-modo=interno] .placar,[data-modo=interno] .veu{display:none!important}
+[data-modo=interno] .veu{display:none!important}
 @media (max-width:700px),(max-height:560px){#salas{left:50%;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}#salas button{padding:14px 12px;font-size:16px}[data-layout="1"][data-modo=interno] #andar{display:block}}
 @media (min-width:701px) and (max-height:940px){[data-layout="1"] nav{padding:92px 0 96px;gap:0}[data-layout="1"] nav button{padding:6px 4px;gap:3px;font-size:12.5px}[data-layout="1"] nav button svg{padding:5px 15px;width:21px;height:21px}}
 
 /* caminho guiado da rampa até a cadeira */
 #guia{position:fixed;z-index:4;left:var(--meio);bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;background:var(--gre);box-shadow:0 10px 34px #0006;color:#fff;font:700 18px/1 var(--cond);white-space:nowrap}#guia[hidden]{display:none}#guia span{padding:0 10px 0 18px;color:#d7ecff}#guia button{padding:13px 18px;border-radius:99px;color:#fff;font:inherit}#guia button:hover{background:var(--gre2)}#guia [aria-pressed=true]{background:#fff;color:#0a1420}
-[data-guia] .placar,[data-guia] #lado,[data-guia] #andar{display:none!important}
+[data-guia] #lado,[data-guia] #andar{display:none!important}
 @media (max-width:700px),(max-height:560px){#guia{left:50%;bottom:max(12px,env(safe-area-inset-bottom));font-size:16px}#guia span{display:none}#guia button{padding:14px 16px}}

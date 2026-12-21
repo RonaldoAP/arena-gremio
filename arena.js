@@ -41,10 +41,10 @@ window.CriarArena = function (T, celular) {
   function ub(t, b, k) { return t === 1 ? G0 + (b + .5 + (k || 0)) * GW : (b + (k || 0)) / NBS[t]; }                     // k de -.5 a .5: posição dentro do bloco
   function blocoEm(t, u) { u -= Math.floor(u); if (t === 1) { var i = Math.floor((u - G0) / GW); return i < 0 || i > 34 ? -1 : i; } return Math.floor(u * NBS[t] + .5) % NBS[t]; }
   function existe(t, b) { return b >= 0 && b < NBS[t]; }
-  // setores do mapa da Arena: N, NE, L, SE, S, SW, O, NW; visitantes no anel de cima, blocos 415 a 418
+  // setores do mapa da Arena: N, NE, L, SE, S, SW, O, NW; visitantes no anel de cima, blocos 420 a 423, à esquerda de quem olha a Sul do campo (posição passada pelo Ronaldo)
   function quad(t, b) { b = Math.round(ub(t, b) * 36) % 36; return b <= 2 || b >= 34 ? 'N' : b <= 5 ? 'NE' : b <= 12 ? 'L' : b <= 15 ? 'SE' : b <= 20 ? 'S' : b <= 23 ? 'SW' : b <= 30 ? 'O' : 'NW'; }
-  function visitante(t, b) { return t === 3 && b >= 25 && b <= 28; }
-  function setor(t, b) { return eGeral(t, b) ? 'Geral' : visitante(t, b) ? 'Visitantes' : (t === 0 ? 'Gramado ' : t === 1 ? 'Gold ' : t === 2 ? 'Camarote ' : 'Alta ') + { N: 'Norte', NE: 'Nordeste', L: 'Leste', SE: 'Sudeste', S: 'Sul', SW: 'Sudoeste', O: 'Oeste', NW: 'Noroeste' }[quad(t, b)]; }
+  function visitante(t, b) { return t === 3 && b >= 20 && b <= 23; }
+  function setor(t, b) { return eGeral(t, b) ? 'Geral' : visitante(t, b) ? 'Visitantes' : (t === 0 ? 'Gramado ' : t === 1 ? 'Gold ' : t === 2 ? 'Camarote ' : 'Superior ') + { N: 'Norte', NE: 'Nordeste', L: 'Leste', SE: 'Sudeste', S: 'Sul', SW: 'Sudoeste', O: 'Oeste', NW: 'Noroeste' }[quad(t, b)]; }
   function eGeral(t, b) { return t === 0 && (b <= 3 || b >= 33); }            // Arquibancada Norte: degraus pintados, em pé
   function numero(t, b) { return t === 1 ? (b < 33 ? 233 - b : 273 - b) : t === 3 ? 401 + (90 - b) % 48 : ANEIS[t].cent + 1 + (68 - b) % 36; }
   function acharNumero(n) { for (var t = 0; t < 4; t++) for (var b = 0; b < NBS[t]; b++) if (numero(t, b) === n) return [t, b]; return null; }
